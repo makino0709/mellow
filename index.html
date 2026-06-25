@@ -258,7 +258,10 @@ input[type="number"]{padding-left:28px}
       <button class="btn btn-primary" id="btn-manual-add" style="margin-top:0">予約を追加</button>
     </div>
     <div class="section-title">予約一覧</div>
-    <div id="schedule-date-tabs" class="card-tabs" style="margin-bottom:12px;flex-wrap:wrap;display:flex;gap:8px"></div>
+    <div id="schedule-date-tabs" class="card-tabs" style="margin-bottom:8px;flex-wrap:wrap;display:flex;gap:8px"></div>
+    <div id="schedule-date-picker-wrap" style="display:none;margin-bottom:12px">
+      <input type="date" id="schedule-date-picker">
+    </div>
     <div class="card" id="schedule-day-stats" style="margin-bottom:14px;display:none"></div>
     <div id="reservation-list"><div class="empty-state"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg><p>予約を追加してください</p></div></div>
   </section>
@@ -442,6 +445,7 @@ let manualSelectedCustomerId = null;
 let manualNewCustomerMode = false;
 let manualAddDateId = null;
 let manualAddDateCustom = false;
+let scheduleViewDateCustom = false;
 let editingCustomerId = null;
 let editingNameReservationId = null;
 let nameEditSelectedCustomerId = null;
@@ -569,6 +573,10 @@ function formatDateTabLabel(dateId){
   return p[1]+"/"+p[2];
 }
 
+function formatScheduleDayTitle(dateId,count){
+  return formatDateTabLabel(dateId)+'の予定（'+count+'件）';
+}
+
 function getReservationsForDate(dateId){
   if(!state.reservationsByDate[dateId])state.reservationsByDate[dateId]=[];
   return state.reservationsByDate[dateId];
@@ -576,7 +584,13 @@ function getReservationsForDate(dateId){
 
 function getSelectedScheduleDateId(){return state.selectedScheduleDateId||getTodayDateId()}
 
-function setSelectedScheduleDateId(dateId){state.selectedScheduleDateId=dateId;saveState()}
+function setSelectedScheduleDateId(dateId){
+  state.selectedScheduleDateId=dateId;
+  const today=getTodayDateId();
+  const tomorrow=getTomorrowDateId();
+  scheduleViewDateCustom=dateId!==today&&dateId!==tomorrow;
+  saveState();
+}
 
 function getTodayReservations(){return getReservationsForDate(getTodayDateId())}
 
@@ -637,13 +651,7 @@ function fmtCalendarDayAmount(n){
   return fmt(n);
 }
 
-function getAllScheduleDateIds(){
-  const ids=new Set(Object.keys(state.reservationsByDate).filter(k=>(state.reservationsByDate[k]||[]).length>0));
-  ids.add(getTodayDateId());ids.add(getTomorrowDateId());ids.add(getSelectedScheduleDateId());
-  return Array.from(ids).sort();
-}
-
-function onDayChange(){state.tip=0;prunePastReservations();updateReservationIdSeq();manualAddDateId=null;manualAddDateCustom=false}
+function onDayChange(){state.tip=0;prunePastReservations();updateReservationIdSeq();manualAddDateId=null;manualAddDateCustom=false;scheduleViewDateCustom=false}
 
 function saveState(){
   try{
@@ -1680,11 +1688,44 @@ function openCalendarDayModal(dateId){
 
 function renderScheduleDateTabs(){
   const el=document.getElementById("schedule-date-tabs");if(!el)return;
+  const wrap=document.getElementById("schedule-date-picker-wrap");
+  const picker=document.getElementById("schedule-date-picker");
   const selected=getSelectedScheduleDateId();
-  el.innerHTML=getAllScheduleDateIds().map(id=>'<button type="button" class="btn btn-sm btn-outline schedule-date-tab'+(id===selected?" active":"")+'" data-date-id="'+id+'">'+formatDateTabLabel(id)+'</button>').join("");
+  const today=getTodayDateId();
+  const tomorrow=getTomorrowDateId();
+  const isCustom=scheduleViewDateCustom||(selected!==today&&selected!==tomorrow);
+  el.innerHTML=
+    '<button type="button" class="btn btn-sm btn-outline schedule-date-tab'+(!isCustom&&selected===today?" active":"")+'" data-date="'+today+'">今日</button>'+
+    '<button type="button" class="btn btn-sm btn-outline schedule-date-tab'+(!isCustom&&selected===tomorrow?" active":"")+'" data-date="'+tomorrow+'">明日</button>'+
+    '<button type="button" class="btn btn-sm btn-outline schedule-date-tab'+(isCustom?" active":"")+'" data-mode="custom">日付を選択</button>';
   el.querySelectorAll(".schedule-date-tab").forEach(btn=>{
-    btn.addEventListener("click",()=>{setSelectedScheduleDateId(btn.dataset.dateId);renderAll()});
+    btn.addEventListener("click",()=>{
+      if(btn.dataset.mode==="custom"){
+        scheduleViewDateCustom=true;
+        if(wrap)wrap.style.display="block";
+        if(picker&&!picker.value)picker.value=selected;
+        renderScheduleDateTabs();
+      }else{
+        scheduleViewDateCustom=false;
+        setSelectedScheduleDateId(btn.dataset.date);
+        if(wrap)wrap.style.display="none";
+        renderAll();
+      }
+    });
   });
+  if(wrap)wrap.style.display=isCustom?"block":"none";
+  if(picker){
+    picker.value=selected;
+    if(!picker.dataset.ready){
+      picker.dataset.ready="1";
+      picker.addEventListener("change",()=>{
+        if(!picker.value)return;
+        scheduleViewDateCustom=true;
+        setSelectedScheduleDateId(picker.value);
+        renderAll();
+      });
+    }
+  }
 }
 
 function renderScheduleDayStats(){
@@ -1692,7 +1733,7 @@ function renderScheduleDayStats(){
   const dateId=getSelectedScheduleDateId();
   const stats=calcDayStats(dateId);
   el.style.display="block";
-  el.innerHTML='<div class="card-title">'+formatDateTabLabel(dateId)+'の予定（'+stats.reservationCount+'件）</div>'+
+  el.innerHTML='<div class="card-title">'+formatScheduleDayTitle(dateId,stats.reservationCount)+'</div>'+
     '<div class="card-row"><span class="card-row-label">売上</span><span class="card-row-value">'+fmt(stats.gross)+'</span></div>'+
     '<div class="card-row"><span class="card-row-label">雑費</span><span class="card-row-value">'+fmtMiscFee(stats.miscFee)+'</span></div>'+
     '<div class="card-row"><span class="card-row-label">チップ</span><span class="card-row-value">'+fmtTipPlus(stats.tips)+'</span></div>'+
