@@ -47,7 +47,13 @@ textarea:focus{border-color:var(--accent-muted)}
 .op-tag{font-size:11px;padding:3px 8px;border-radius:8px;background:var(--beige);color:var(--text);font-weight:600}
 .reservation-earnings{display:flex;justify-content:space-between;align-items:center;padding:10px 12px;background:var(--surface);border-radius:var(--radius-sm);margin-bottom:10px;font-size:13px}
 .reservation-earnings span:last-child{font-weight:700;color:var(--accent);font-size:15px}
-.extend-btns{display:flex;gap:8px;flex-wrap:wrap}.card-tabs{display:flex;gap:8px;margin-bottom:10px}
+.extend-btns{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.extend-control{margin-top:12px;padding-top:12px;border-top:1px solid var(--border)}
+.extend-control-title{font-size:12px;font-weight:600;color:var(--text-muted);margin-bottom:10px;text-align:center;letter-spacing:.04em}
+.extend-control-row{display:flex;align-items:center;justify-content:center;gap:10px}
+.extend-control-row .btn{flex:0 0 auto;width:auto;min-width:56px;padding:8px 12px;font-size:13px}
+.extend-control-value{flex:1;min-width:72px;font-size:16px;font-weight:600;text-align:center;color:var(--text)}
+.manual-date-tabs{margin-bottom:0}
 .card-tab.active{background:var(--accent-soft);border-color:var(--accent);color:var(--accent);font-weight:700}
 .tip-saved{font-size:13px;font-weight:600;color:var(--accent);margin-bottom:8px}
 .op-check-list{display:flex;flex-wrap:wrap;gap:8px 12px}.op-check-item{display:flex;align-items:center;gap:6px;font-size:13px;cursor:pointer}.op-check-item input{width:auto;margin:0;accent-color:var(--accent)}
@@ -76,9 +82,7 @@ select{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/
 .reservation-cancel-badge{display:inline-block;font-size:11px;font-weight:700;color:#fff;background:#9a8490;padding:3px 10px;border-radius:20px;margin-left:8px}
 .customer-card-actions,.reservation-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
 .reservation-actions .btn{width:auto;flex:1 1 30%;min-width:88px;padding:8px 10px;font-size:12px}.customer-card-actions .btn{flex:1}
-.extend-status{font-size:13px;color:var(--text-muted);margin:8px 0 6px}
-.extend-remove-btn{width:auto;margin-bottom:8px}
-.manual-date-tabs{margin-bottom:0}
+.card-tabs{display:flex;gap:8px;margin-bottom:10px}
 .modal-overlay{position:fixed;inset:0;background:rgba(74,74,82,.4);display:none;align-items:flex-end;justify-content:center;z-index:200;backdrop-filter:blur(4px)}.modal-overlay.show{display:flex}
 .modal{background:white;border-radius:24px 24px 0 0;padding:24px 20px;width:100%;max-width:430px;max-height:80dvh;overflow-y:auto;animation:slideUp .3s ease;padding-bottom:calc(24px + var(--safe-bottom))}
 @keyframes slideUp{from{transform:translateY(100%)}to{transform:none}}
@@ -1515,9 +1519,17 @@ function buildExtendButtonsHtml(r){
 }
 
 function buildExtensionStatusHtml(r){
-  if(!r.extensionMin||r.cancelled)return "";
-  return'<div class="extend-status">現在の延長：延長'+r.extensionMin+'分</div>'+
-    '<button type="button" class="btn btn-sm btn-outline extend-remove-btn" data-id="'+r.id+'">延長を削除</button>';
+  if(r.cancelled)return "";
+  const min=r.extensionMin||0;
+  if(min<=0)return "";
+  const display=min+"分";
+  return'<div class="extend-control">'+
+    '<div class="extend-control-title">現在の延長</div>'+
+    '<div class="extend-control-row">'+
+    '<button type="button" class="btn btn-sm btn-outline extend-sub-btn" data-id="'+r.id+'">−30</button>'+
+    '<span class="extend-control-value">'+display+'</span>'+
+    '<button type="button" class="btn btn-sm btn-outline extend-add-btn" data-id="'+r.id+'">+30</button>'+
+    '</div></div>';
 }
 
 function buildReservationCardHtml(r){
@@ -1541,10 +1553,16 @@ function bindReservationCardEvents(container){
       if(r&&!r.cancelled){r.extensionMin=(r.extensionMin||0)+parseInt(btn.dataset.min,10);saveState();renderAll()}
     });
   });
-  container.querySelectorAll(".extend-remove-btn").forEach(btn=>{
+  container.querySelectorAll(".extend-add-btn").forEach(btn=>{
     btn.addEventListener("click",()=>{
       const r=findReservationById(parseInt(btn.dataset.id,10));
-      if(r&&!r.cancelled){r.extensionMin=0;saveState();renderAll()}
+      if(r&&!r.cancelled){r.extensionMin=(r.extensionMin||0)+30;saveState();renderAll()}
+    });
+  });
+  container.querySelectorAll(".extend-sub-btn").forEach(btn=>{
+    btn.addEventListener("click",()=>{
+      const r=findReservationById(parseInt(btn.dataset.id,10));
+      if(r&&!r.cancelled){r.extensionMin=Math.max(0,(r.extensionMin||0)-30);saveState();renderAll()}
     });
   });
 }
