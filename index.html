@@ -272,10 +272,10 @@ input[type="number"]{padding-left:28px}
     </div>
     <div class="section-title">種別</div>
     <div class="card"><div id="type-list"></div><div class="add-row"><input type="text" id="add-type-name" placeholder="種別名"><button type="button" class="btn btn-sm btn-outline" id="btn-add-type">追加</button></div></div>
-    <div class="section-title">種別補正</div>
+    <div class="section-title">指名ごとの手取り調整</div>
     <div class="card">
       <div id="type-adjustment-list" class="settings-list"></div>
-      <div class="card-note" style="margin-top:8px">種別ごとにバックへ加算・減算する金額を設定できます（プラス・マイナスどちらも可）</div>
+      <div class="card-note" style="margin-top:8px">フリーは−1,000円など、指名種別ごとの手取りを調整できます。</div>
     </div>
     <div class="section-title">雑費設定</div>
     <div class="card">
@@ -452,7 +452,7 @@ const state = {
 function buildTimeOptions(){
   const opts=[];
   for(let h=0;h<24;h++){
-    for(let mn=0;mn<60;mn+=30){
+    for(let mn=0;mn<60;mn+=15){
       const value=h+":"+String(mn).padStart(2,"0");
       opts.push({value,label:value});
     }
@@ -460,6 +460,21 @@ function buildTimeOptions(){
   return opts;
 }
 const TIME_OPTIONS = buildTimeOptions();
+
+function snapClockTo15Min(clockStr){
+  const m=parseClockInput(clockStr);
+  if(m==null)return null;
+  const snapped=Math.min(Math.round(m/15)*15,23*60+45);
+  const h=Math.floor(snapped/60),mn=snapped%60;
+  return h+":"+String(mn).padStart(2,"0");
+}
+
+function getCurrentTimeClockRounded(){
+  const d=new Date();
+  const snapped=Math.min(Math.round((d.getHours()*60+d.getMinutes())/15)*15,23*60+45);
+  const h=Math.floor(snapped/60),mn=snapped%60;
+  return h+":"+String(mn).padStart(2,"0");
+}
 
 function fmt(n){return "¥"+n.toLocaleString("ja-JP")}
 
@@ -1110,8 +1125,24 @@ function populateDurationSelect(sel,selected){
 }
 
 function populateTimeSelect(sel,selected){
+  if(!sel)return;
   if(!sel.options.length)TIME_OPTIONS.forEach(o=>sel.add(new Option(o.label,o.value)));
-  sel.value=selected||"18:00";
+  let value=selected?snapClockTo15Min(selected)||selected:getCurrentTimeClockRounded();
+  if(!TIME_OPTIONS.some(o=>o.value===value))value=getCurrentTimeClockRounded();
+  sel.value=value;
+  if(!sel.dataset.timeScrollReady){
+    sel.dataset.timeScrollReady="1";
+    sel.addEventListener("focus",()=>{
+      requestAnimationFrame(()=>{
+        const idx=sel.selectedIndex;
+        if(idx>=0&&sel.options[idx])sel.options[idx].scrollIntoView({block:"center"});
+      });
+    });
+  }
+  requestAnimationFrame(()=>{
+    const idx=sel.selectedIndex;
+    if(idx>=0&&sel.options[idx])sel.options[idx].scrollIntoView({block:"center"});
+  });
 }
 
 function renderOpCheckboxes(containerId,prefix){
@@ -1131,7 +1162,7 @@ function refreshOpCheckboxes(){
 }
 
 function initManualReservationForm(){
-  populateTimeSelect(document.getElementById("manual-time"),"18:00");
+  populateTimeSelect(document.getElementById("manual-time"));
   populateDurationSelect(document.getElementById("manual-duration"),60);
   populateTypeSelect(document.getElementById("manual-type"));
   renderOpCheckboxes("manual-op-list","manual");
@@ -1221,7 +1252,7 @@ function initReservationEditFormControls(){
 function openReservationEditModal(resId){
   const r=findReservationById(resId);if(!r)return;
   initReservationEditFormControls();editingReservationId=resId;
-  document.getElementById("edit-res-time").value=clockFromReservation(r);
+  populateTimeSelect(document.getElementById("edit-res-time"),clockFromReservation(r));
   document.getElementById("edit-res-type").value=r.type;
   document.getElementById("edit-res-duration").value=String(r.duration);
   document.getElementById("edit-res-guest-name").value=r.guestDisplayName||r.customerName||"";
@@ -1653,7 +1684,7 @@ function renderTypeAdjustmentSettings(){
   const el=document.getElementById("type-adjustment-list");if(!el)return;
   el.innerHTML=TYPE_ADJUSTMENT_KEYS.map(key=>{
     const val=state.typeAdjustments[key]??0;
-    return'<div class="settings-row"><span class="settings-row-label">'+escAttr(key)+'補正</span><input type="number" data-type-adj="'+escAttr(key)+'" value="'+val+'" step="500" style="padding-left:14px"></div>';
+    return'<div class="settings-row"><span class="settings-row-label">'+escAttr(key)+'</span><input type="number" data-type-adj="'+escAttr(key)+'" value="'+val+'" step="500" style="padding-left:14px"></div>';
   }).join("");
   el.querySelectorAll("input[data-type-adj]").forEach(inp=>{
     inp.addEventListener("change",()=>{
