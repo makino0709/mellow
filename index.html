@@ -76,6 +76,9 @@ select{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/
 .reservation-cancel-badge{display:inline-block;font-size:11px;font-weight:700;color:#fff;background:#9a8490;padding:3px 10px;border-radius:20px;margin-left:8px}
 .customer-card-actions,.reservation-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
 .reservation-actions .btn{width:auto;flex:1 1 30%;min-width:88px;padding:8px 10px;font-size:12px}.customer-card-actions .btn{flex:1}
+.extend-status{font-size:13px;color:var(--text-muted);margin:8px 0 6px}
+.extend-remove-btn{width:auto;margin-bottom:8px}
+.manual-date-tabs{margin-bottom:0}
 .modal-overlay{position:fixed;inset:0;background:rgba(74,74,82,.4);display:none;align-items:flex-end;justify-content:center;z-index:200;backdrop-filter:blur(4px)}.modal-overlay.show{display:flex}
 .modal{background:white;border-radius:24px 24px 0 0;padding:24px 20px;width:100%;max-width:430px;max-height:80dvh;overflow-y:auto;animation:slideUp .3s ease;padding-bottom:calc(24px + var(--safe-bottom))}
 @keyframes slideUp{from{transform:translateY(100%)}to{transform:none}}
@@ -224,30 +227,35 @@ input[type="number"]{padding-left:28px}
   <section id="screen-schedule" class="screen">
     <div class="section-title">予約を追加</div>
     <div class="card" id="manual-reservation-form">
+      <div class="form-group">
+        <label class="form-label">日付</label>
+        <div id="manual-add-date-tabs" class="card-tabs manual-date-tabs" style="flex-wrap:wrap;display:flex;gap:8px"></div>
+        <div id="manual-add-date-picker-wrap" style="display:none;margin-top:10px">
+          <input type="date" id="manual-add-date-picker">
+        </div>
+      </div>
       <div class="form-group"><label class="form-label">開始時間</label><select id="manual-time"></select></div>
       <div class="form-group"><label class="form-label">コース</label><select id="manual-duration"></select></div>
       <div class="form-group"><label class="form-label">種別</label><select id="manual-type"></select></div>
       <div class="form-group"><label class="form-label">オプション</label><div id="manual-op-list" class="op-check-list"></div></div>
-      <div class="form-group"><label class="form-label">チップ（円）</label><input type="number" id="manual-tip" value="0" min="0" step="1000"></div>
-      <div class="form-group"><label class="form-label">相手 / 顧客名</label><input type="text" id="manual-guest-name" placeholder="名前を入力"></div>
-      <div class="form-group" id="manual-customer-wrap" style="display:none">
-        <label class="form-label">顧客を検索</label>
-        <input type="text" id="manual-customer-search" placeholder="表示名で検索">
-        <div id="manual-customer-results" class="customer-search-results"></div>
-        <div id="manual-customer-selected" class="customer-selected" style="display:none"></div>
-        <button type="button" class="btn btn-sm btn-outline" id="btn-show-new-customer" style="width:100%;margin-top:8px;display:none">新しい顧客として登録</button>
-        <div id="manual-new-customer-panel" style="display:none;margin-top:10px">
-          <div class="form-group"><label class="form-label">表示名</label><input type="text" id="manual-new-display-name"></div>
-          <button type="button" class="btn btn-sm btn-primary" id="btn-register-new-customer" style="width:100%;margin-top:0">登録して選択</button>
+      <div class="form-group">
+        <label class="form-label">相手 / 顧客名</label>
+        <input type="text" id="manual-guest-name" placeholder="名前を入力">
+        <div id="manual-customer-pick-wrap" style="display:none;margin-top:8px">
+          <div id="manual-customer-results" class="customer-search-results"></div>
+          <button type="button" class="btn btn-outline customer-pick-new-btn" id="btn-manual-new-customer" style="margin-top:8px">新しい顧客として登録</button>
+          <div id="manual-new-customer-panel" style="display:none;margin-top:10px">
+            <div class="form-group"><label class="form-label">表示名</label><input type="text" id="manual-new-display-name"></div>
+            <button type="button" class="btn btn-sm btn-primary" id="btn-register-new-customer" style="width:100%;margin-top:0">登録して選択</button>
+          </div>
         </div>
       </div>
       <div class="form-group"><label class="form-label">メモ</label><textarea id="manual-memo" rows="2" placeholder="予約メモ"></textarea></div>
       <button class="btn btn-primary" id="btn-manual-add" style="margin-top:0">予約を追加</button>
     </div>
-    <div id="schedule-date-tabs" class="card-tabs" style="margin-bottom:12px;flex-wrap:wrap;display:flex;gap:8px"></div>
-    <div class="form-group" style="margin-bottom:12px"><label class="form-label">日付選択</label><input type="date" id="schedule-date-picker"></div>
-    <div class="card" id="schedule-day-stats" style="margin-bottom:14px;display:none"></div>
     <div class="section-title">予約一覧</div>
+    <div id="schedule-date-tabs" class="card-tabs" style="margin-bottom:12px;flex-wrap:wrap;display:flex;gap:8px"></div>
+    <div class="card" id="schedule-day-stats" style="margin-bottom:14px;display:none"></div>
     <div id="reservation-list"><div class="empty-state"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg><p>予約を追加してください</p></div></div>
   </section>
   <section id="screen-customers" class="screen">
@@ -264,6 +272,8 @@ input[type="number"]{padding-left:28px}
     </div>
     <div class="section-title">コースバック</div>
     <div class="card"><div id="course-back-list" class="settings-list"></div><div class="add-row"><input type="number" id="add-course-duration" placeholder="分" min="1"><input type="number" id="add-course-amount" placeholder="円" min="0" step="1000"><button type="button" class="btn btn-sm btn-outline" id="btn-add-course-back">追加</button></div></div>
+    <div class="section-title">延長バック</div>
+    <div class="card"><div id="extension-back-list" class="settings-list"></div><div class="add-row"><input type="number" id="add-extension-duration" placeholder="分" min="1"><input type="number" id="add-extension-amount" placeholder="円" min="0" step="1000"><button type="button" class="btn btn-sm btn-outline" id="btn-add-extension-back">追加</button></div><div class="card-note" style="margin-top:8px">予約カードの延長ボタンに反映されます</div></div>
     <div class="section-title">オプション</div>
     <div class="card">
       <div id="op-list" class="settings-list"></div>
@@ -342,6 +352,7 @@ input[type="number"]{padding-left:28px}
   <div class="form-group"><label class="form-label">開始時間</label><select id="edit-res-time"></select></div>
   <div class="form-group"><label class="form-label">コース</label><select id="edit-res-duration"></select></div>
   <div class="form-group"><label class="form-label">種別</label><select id="edit-res-type"></select></div>
+  <div class="form-group"><label class="form-label">延長時間</label><select id="edit-res-extension"></select></div>
   <div class="form-group"><label class="form-label">オプション</label><div id="edit-res-op-list" class="op-check-list"></div></div>
   <div class="form-group"><label class="form-label">チップ（円）</label><input type="number" id="edit-res-tip" min="0" step="1000" value="0"></div>
   <div class="form-group"><label class="form-label">相手 / 顧客名</label><input type="text" id="edit-res-guest-name"></div>
@@ -399,11 +410,12 @@ const DEFAULT_COURSE_DURATIONS = [60,75,80,90,100,120,150,180,210];
 for(let m=240;m<=720;m+=30)DEFAULT_COURSE_DURATIONS.push(m);
 
 const DEFAULT_COURSE_BACK = {60:12000,75:14000,90:16000,120:22000};
+const DEFAULT_EXTENSION_BACK = {30:5000,60:10000,90:15000};
+const EDIT_EXTENSION_OPTIONS = [0,30,60,90,120,150,180,210,240,270,300];
 const DEFAULT_OPS = [
   {key:"オプションA",price:1000},
   {key:"オプションB",price:1000},
   {key:"オプションC",price:5000},
-  {key:"延長",price:0},
   {key:"指名料",price:0},
   {key:"その他",price:0}
 ];
@@ -422,8 +434,10 @@ function isHonShimeiType(type){
 
 let reservationIdSeq = 1;
 let customerIdSeq = 1;
-const reservationTabs = {};
 let manualSelectedCustomerId = null;
+let manualNewCustomerMode = false;
+let manualAddDateId = null;
+let manualAddDateCustom = false;
 let editingCustomerId = null;
 let editingNameReservationId = null;
 let nameEditSelectedCustomerId = null;
@@ -441,6 +455,7 @@ const state = {
   miscFee: { mode: "none", fixedAmount: 2000, tiers: [] },
   courseDurations: DEFAULT_COURSE_DURATIONS.slice(),
   courseBack: Object.assign({}, DEFAULT_COURSE_BACK),
+  extensionBack: Object.assign({}, DEFAULT_EXTENSION_BACK),
   ops: DEFAULT_OPS.map(o=>({...o})),
   types: DEFAULT_TYPES.slice(),
   typeAdjustments: Object.assign({}, DEFAULT_TYPE_ADJUSTMENTS),
@@ -624,7 +639,7 @@ function getAllScheduleDateIds(){
   return Array.from(ids).sort();
 }
 
-function onDayChange(){state.tip=0;prunePastReservations();updateReservationIdSeq();Object.keys(reservationTabs).forEach(k=>delete reservationTabs[k])}
+function onDayChange(){state.tip=0;prunePastReservations();updateReservationIdSeq();manualAddDateId=null;manualAddDateCustom=false}
 
 function saveState(){
   try{
@@ -638,7 +653,8 @@ function saveState(){
       calendarViewMonth:calendarViewMonth,
       courseDurations:state.courseDurations,
       courseBack:state.courseBack,
-      ops:state.ops,
+      extensionBack:state.extensionBack,
+      ops:state.ops.filter(o=>o.key!=="延長"),
       types:state.types,
       typeAdjustments:state.typeAdjustments,
       reservationsByDate:state.reservationsByDate,
@@ -669,6 +685,7 @@ function migrateReservation(r){
   if(r.extensionMin==null)r.extensionMin=0;
   if(r.tip==null)r.tip=0;
   if(r.ops==null)r.ops=[];
+  else r.ops=r.ops.filter(o=>o.key!=="延長");
   if(r.customerLinked==null)r.customerLinked=!!(r.customerStatsApplied||r.linkedCustomerId||r.customerId);
   if(r.linkedCustomerId==null)r.linkedCustomerId=r.customerId||null;
   if(r.customerStatsApplied==null)r.customerStatsApplied=!!r.customerLinked;
@@ -747,7 +764,9 @@ function loadState(){
     if(typeof data.calendarViewMonth==="number")calendarViewMonth=data.calendarViewMonth;
     if(Array.isArray(data.courseDurations)&&data.courseDurations.length)state.courseDurations=data.courseDurations;
     if(data.courseBack&&typeof data.courseBack==="object")state.courseBack=data.courseBack;
-    if(Array.isArray(data.ops)&&data.ops.length)state.ops=data.ops;
+    if(data.extensionBack&&typeof data.extensionBack==="object")state.extensionBack=data.extensionBack;
+    else if(!data.extensionBack)state.extensionBack=Object.assign({},DEFAULT_EXTENSION_BACK);
+    if(Array.isArray(data.ops)&&data.ops.length)state.ops=data.ops.filter(o=>o.key!=="延長");
     if(Array.isArray(data.types)&&data.types.length)state.types=data.types;
     state.typeAdjustments=migrateTypeAdjustments(data.typeAdjustments);
     if(Array.isArray(data.customers)){
@@ -779,9 +798,22 @@ function getCourseBack(duration){
   return result;
 }
 
+function getExtensionBack(duration){
+  const table=state.extensionBack||{};
+  const keys=Object.keys(table).map(Number).sort((a,b)=>a-b);
+  if(duration<=0||!keys.length)return 0;
+  let result=0;
+  for(const k of keys){if(k<=duration)result=table[k];else break}
+  return result;
+}
+
+function getExtensionBackKeys(){
+  return Object.keys(state.extensionBack||{}).map(Number).filter(k=>k>0).sort((a,b)=>a-b);
+}
+
 function opsFromKeys(keys){
   const seen=new Set();
-  return state.ops.filter(op=>keys.includes(op.key)&&!seen.has(op.key)&&seen.add(op.key)).map(op=>({...op}));
+  return state.ops.filter(op=>keys.includes(op.key)&&op.key!=="延長"&&!seen.has(op.key)&&seen.add(op.key)).map(op=>({...op}));
 }
 
 function getTypeAdjustment(type){
@@ -791,7 +823,7 @@ function getTypeAdjustment(type){
 
 function calcReservationEarnings(r){
   const course=getCourseBack(r.duration);
-  const ext=r.extensionMin?getCourseBack(r.extensionMin):0;
+  const ext=r.extensionMin?getExtensionBack(r.extensionMin):0;
   const opTotal=(r.ops||[]).reduce((s,o)=>s+o.price,0);
   const typeAdj=getTypeAdjustment(r.type);
   return{course,ext,opTotal,typeAdj,total:course+ext+opTotal+typeAdj,extMin:r.extensionMin||0};
@@ -1076,7 +1108,7 @@ function deleteReservationById(resId){
   const dateId=findReservationDateId(resId);
   if(!dateId)return;
   state.reservationsByDate[dateId]=(state.reservationsByDate[dateId]||[]).filter(r=>r.id!==resId);
-  delete reservationTabs[resId];saveState();
+  saveState();
 }
 
 function escAttr(s){return String(s||"").replace(/&/g,"&amp;").replace(/"/g,"&quot;").replace(/</g,"&lt;")}
@@ -1092,7 +1124,8 @@ function renderReservationNameHtml(r){
     return'<span style="font-size:12px;color:var(--text-muted)">名前未入力</span>';
   }
   const name=r.guestDisplayName||r.customerName;
-  return name?'<strong>'+escAttr(name)+'様</strong>':"";
+  if(name)return'<strong>'+escAttr(name)+'様</strong>';
+  return'<span style="font-size:12px;color:var(--text-muted)">名前未入力</span>';
 }
 
 function renderReservationNameInline(r){
@@ -1148,7 +1181,7 @@ function populateTimeSelect(sel,selected){
 function renderOpCheckboxes(containerId,prefix){
   const el=document.getElementById(containerId);
   if(!el||el.dataset.ready)return;
-  el.innerHTML=state.ops.map(op=>'<label class="op-check-item"><input type="checkbox" class="'+prefix+'-op-check" value="'+escAttr(op.key)+'">'+escAttr(op.key)+'</label>').join("");
+  el.innerHTML=state.ops.filter(op=>op.key!=="延長").map(op=>'<label class="op-check-item"><input type="checkbox" class="'+prefix+'-op-check" value="'+escAttr(op.key)+'">'+escAttr(op.key)+'</label>').join("");
   el.dataset.ready="1";
 }
 
@@ -1161,7 +1194,55 @@ function refreshOpCheckboxes(){
   renderOpCheckboxes("edit-res-op-list","edit-res");
 }
 
+function getManualAddDateId(){
+  if(manualAddDateId)return manualAddDateId;
+  return getTodayDateId();
+}
+
+function renderManualAddDateTabs(){
+  const el=document.getElementById("manual-add-date-tabs");
+  const wrap=document.getElementById("manual-add-date-picker-wrap");
+  const picker=document.getElementById("manual-add-date-picker");
+  if(!el)return;
+  const today=getTodayDateId();
+  const tomorrow=getTomorrowDateId();
+  const cur=getManualAddDateId();
+  const isCustom=manualAddDateCustom||(cur!==today&&cur!==tomorrow);
+  el.innerHTML=
+    '<button type="button" class="btn btn-sm btn-outline manual-add-date-tab'+(!isCustom&&cur===today?" active":"")+'" data-date="'+today+'">今日</button>'+
+    '<button type="button" class="btn btn-sm btn-outline manual-add-date-tab'+(!isCustom&&cur===tomorrow?" active":"")+'" data-date="'+tomorrow+'">明日</button>'+
+    '<button type="button" class="btn btn-sm btn-outline manual-add-date-tab'+(isCustom?" active":"")+'" data-mode="custom">日付を選択</button>';
+  el.querySelectorAll(".manual-add-date-tab").forEach(btn=>{
+    btn.addEventListener("click",()=>{
+      if(btn.dataset.mode==="custom"){
+        manualAddDateCustom=true;
+        if(wrap)wrap.style.display="block";
+        if(picker&&!picker.value)picker.value=cur;
+        manualAddDateId=picker?.value||cur;
+      }else{
+        manualAddDateCustom=false;
+        manualAddDateId=btn.dataset.date;
+        if(wrap)wrap.style.display="none";
+      }
+      renderManualAddDateTabs();
+    });
+  });
+  if(wrap)wrap.style.display=isCustom?"block":"none";
+  if(picker){
+    picker.value=cur;
+    if(!picker.dataset.ready){
+      picker.dataset.ready="1";
+      picker.addEventListener("change",()=>{
+        manualAddDateCustom=true;
+        manualAddDateId=picker.value;
+        renderManualAddDateTabs();
+      });
+    }
+  }
+}
+
 function initManualReservationForm(){
+  renderManualAddDateTabs();
   populateTimeSelect(document.getElementById("manual-time"));
   populateDurationSelect(document.getElementById("manual-duration"),60);
   populateTypeSelect(document.getElementById("manual-type"));
@@ -1171,36 +1252,49 @@ function initManualReservationForm(){
 
 function updateManualFormVisibility(){
   const type=document.getElementById("manual-type")?.value;
-  const wrap=document.getElementById("manual-customer-wrap");
-  if(wrap)wrap.style.display=isCustomerRegisterType(type)?"block":"none";
+  const pickWrap=document.getElementById("manual-customer-pick-wrap");
+  if(pickWrap)pickWrap.style.display=isCustomerRegisterType(type)?"block":"none";
   if(!isCustomerRegisterType(type)){
     manualSelectedCustomerId=null;
-    const s=document.getElementById("manual-customer-search");
-    if(s)s.value="";
-    renderManualCustomerSearch();
+    manualNewCustomerMode=false;
+    const panel=document.getElementById("manual-new-customer-panel");
+    if(panel)panel.style.display="none";
   }
+  renderManualCustomerPick();
 }
 
-function renderManualCustomerSearch(){
-  const input=document.getElementById("manual-customer-search");
+function renderManualCustomerPick(){
+  const type=document.getElementById("manual-type")?.value;
+  const pickWrap=document.getElementById("manual-customer-pick-wrap");
   const resultsEl=document.getElementById("manual-customer-results");
-  const selectedEl=document.getElementById("manual-customer-selected");
-  const btnNew=document.getElementById("btn-show-new-customer");
-  if(!input||!resultsEl)return;
-  const query=input.value.trim();
-  if(manualSelectedCustomerId){
-    const c=findCustomerById(manualSelectedCustomerId);
-    if(c){selectedEl.style.display="block";selectedEl.textContent="選択中: "+getCustomerDisplayName(c)}
-  }else{selectedEl.style.display="none";selectedEl.textContent=""}
-  if(!query){resultsEl.innerHTML="";if(btnNew)btnNew.style.display="none";return}
-  const results=searchCustomers(query);
-  resultsEl.innerHTML=results.map(c=>'<button type="button" class="customer-search-item'+(manualSelectedCustomerId===c.id?" selected":"")+'" data-id="'+c.id+'"><div class="customer-search-item-name">'+escAttr(getCustomerDisplayName(c))+'</div></button>').join("");
-  resultsEl.querySelectorAll(".customer-search-item").forEach(btn=>{
-    btn.addEventListener("click",()=>{manualSelectedCustomerId=parseInt(btn.dataset.id,10);renderManualCustomerSearch()});
+  const guestInput=document.getElementById("manual-guest-name");
+  const panel=document.getElementById("manual-new-customer-panel");
+  if(!pickWrap||!resultsEl||!guestInput)return;
+  if(!isCustomerRegisterType(type)){
+    pickWrap.style.display="none";
+    resultsEl.innerHTML="";
+    return;
+  }
+  pickWrap.style.display="block";
+  const query=guestInput.value.trim();
+  const list=query?sortCustomersForPick(searchCustomers(query)):[];
+  resultsEl.innerHTML=list.map(c=>buildCustomerPickCardHtml(c,manualSelectedCustomerId)).join("");
+  resultsEl.querySelectorAll(".customer-pick-item").forEach(btn=>{
+    btn.addEventListener("click",()=>{
+      manualSelectedCustomerId=parseInt(btn.dataset.cid,10);
+      manualNewCustomerMode=false;
+      const c=findCustomerById(manualSelectedCustomerId);
+      if(c)guestInput.value=getCustomerDisplayName(c);
+      if(panel)panel.style.display="none";
+      renderManualCustomerPick();
+    });
   });
-  if(btnNew){btnNew.style.display="block";btnNew.textContent='新しい「'+query+'」として登録'}
-  document.getElementById("manual-new-customer-panel").style.display="none";
-  document.getElementById("manual-new-display-name").value=query;
+  if(panel&&manualNewCustomerMode)panel.style.display="block";
+  else if(panel&&!manualNewCustomerMode)panel.style.display="none";
+  const btnNew=document.getElementById("btn-manual-new-customer");
+  if(btnNew)btnNew.textContent=query?'新しい「'+query+'」として登録':"新しい顧客として登録";
+  const newNameEl=document.getElementById("manual-new-display-name");
+  if(newNameEl&&query)newNameEl.value=query;
 }
 
 function createManualReservation(timeClock,type,duration,ops,guestName,tip,memo){
@@ -1217,14 +1311,14 @@ function addManualReservation(){
   const duration=parseInt(document.getElementById("manual-duration").value,10);
   const opKeys=[];document.querySelectorAll("#manual-op-list input:checked").forEach(el=>opKeys.push(el.value));
   const ops=opsFromKeys(opKeys);
-  const tip=parseInt(document.getElementById("manual-tip").value,10)||0;
   const guestName=document.getElementById("manual-guest-name").value.trim();
   const memo=document.getElementById("manual-memo").value;
   if(isHonShimeiType(type)&&!manualSelectedCustomerId&&!guestName)return;
-  const reservation=createManualReservation(timeClock,type,duration,ops,guestName,tip,memo);
-  const dateId=getSelectedScheduleDateId();
+  const reservation=createManualReservation(timeClock,type,duration,ops,guestName,0,memo);
+  const dateId=getManualAddDateId();
   getReservationsForDate(dateId).push(reservation);
   sortReservationsForDate(dateId);
+  setSelectedScheduleDateId(dateId);
   if(isCustomerRegisterType(type)){
     if(manualSelectedCustomerId){
       const c=findCustomerById(manualSelectedCustomerId);
@@ -1234,18 +1328,29 @@ function addManualReservation(){
     }
   }
   manualSelectedCustomerId=null;
+  manualNewCustomerMode=false;
   document.getElementById("manual-guest-name").value="";
   document.getElementById("manual-memo").value="";
-  document.getElementById("manual-tip").value="0";
-  document.getElementById("manual-customer-search").value="";
+  document.getElementById("manual-new-customer-panel").style.display="none";
   document.querySelectorAll("#manual-op-list input").forEach(el=>{el.checked=false});
   saveState();renderAll();
+}
+
+function populateExtensionSelect(sel,selectedMin){
+  if(!sel)return;
+  const val=selectedMin||0;
+  const options=EDIT_EXTENSION_OPTIONS.slice();
+  if(val>0&&!options.includes(val))options.push(val);
+  options.sort((a,b)=>a-b);
+  sel.innerHTML=options.map(m=>'<option value="'+m+'">'+(m===0?"なし":m+"分")+'</option>').join("");
+  sel.value=String(val);
 }
 
 function initReservationEditFormControls(){
   populateTimeSelect(document.getElementById("edit-res-time"));
   populateDurationSelect(document.getElementById("edit-res-duration"));
   populateTypeSelect(document.getElementById("edit-res-type"));
+  populateExtensionSelect(document.getElementById("edit-res-extension"));
   renderOpCheckboxes("edit-res-op-list","edit-res");
 }
 
@@ -1255,6 +1360,7 @@ function openReservationEditModal(resId){
   populateTimeSelect(document.getElementById("edit-res-time"),clockFromReservation(r));
   document.getElementById("edit-res-type").value=r.type;
   document.getElementById("edit-res-duration").value=String(r.duration);
+  populateExtensionSelect(document.getElementById("edit-res-extension"),r.extensionMin||0);
   document.getElementById("edit-res-guest-name").value=r.guestDisplayName||r.customerName||"";
   document.querySelectorAll(".edit-res-op-check").forEach(el=>{el.checked=(r.ops||[]).some(o=>o.key===el.value)});
   document.getElementById("edit-res-tip").value=r.tip||0;
@@ -1270,6 +1376,7 @@ function saveReservationEdit(){
   r.timeMin=parseClockInput(timeClock);r.timeStr=clockToTimeStr(timeClock);
   r.type=document.getElementById("edit-res-type").value;
   r.duration=parseInt(document.getElementById("edit-res-duration").value,10);
+  r.extensionMin=parseInt(document.getElementById("edit-res-extension").value,10)||0;
   const guestName=document.getElementById("edit-res-guest-name").value.trim();
   r.guestDisplayName=guestName;
   if(isCustomerRegisterType(r.type)&&!r.customerLinked){
@@ -1400,27 +1507,44 @@ function saveReservationMemoEdit(){
   saveState();renderAll();
 }
 
+function buildExtendButtonsHtml(r){
+  if(r.cancelled)return "";
+  const keys=getExtensionBackKeys();
+  if(!keys.length)return "";
+  return'<div class="extend-btns">'+keys.map(k=>'<button type="button" class="btn btn-sm btn-outline extend-btn" data-id="'+r.id+'" data-min="'+k+'">延長'+k+'分</button>').join("")+'</div>';
+}
+
+function buildExtensionStatusHtml(r){
+  if(!r.extensionMin||r.cancelled)return "";
+  return'<div class="extend-status">現在の延長：延長'+r.extensionMin+'分</div>'+
+    '<button type="button" class="btn btn-sm btn-outline extend-remove-btn" data-id="'+r.id+'">延長を削除</button>';
+}
+
 function buildReservationCardHtml(r){
   const e=r.cancelled?{total:0,course:0,ext:0,extMin:0}:calcReservationEarnings(r);
-  const opsHtml=(r.ops||[]).length?'<div class="reservation-ops">'+r.ops.map(o=>'<span class="op-tag">'+escAttr(o.key)+' '+fmt(o.price)+'</span>').join("")+'</div>':"";
+  const opsHtml=(r.ops||[]).filter(o=>o.key!=="延長").length?'<div class="reservation-ops">'+r.ops.filter(o=>o.key!=="延長").map(o=>'<span class="op-tag">'+escAttr(o.key)+' '+fmt(o.price)+'</span>').join("")+'</div>':"";
   const extNote=r.extensionMin>0?' <span style="color:var(--accent)">(+延長'+r.extensionMin+'分)</span>':"";
-  const tab=reservationTabs[r.id]||"extend";
   const tipHtml=(r.tip||0)>0?'<div class="tip-saved">チップ +'+((r.tip||0).toLocaleString("ja-JP"))+'円</div>':"";
   const customerHtml=renderReservationNameHtml(r);
   const memoLine=formatReservationMemoLine(r.memo);
   const cancelBadge=r.cancelled?'<span class="reservation-cancel-badge">キャンセル</span>':"";
-  return'<div class="reservation-card'+(r.cancelled?" cancelled":"")+'" data-id="'+r.id+'"><div class="reservation-header"><div class="reservation-time">'+fmtReservationTimeDisplay(r.timeStr)+cancelBadge+'</div><span class="reservation-type">'+escAttr(r.type)+'</span></div><div class="reservation-detail"><strong>'+r.duration+'分</strong>'+extNote+'<br>'+(customerHtml?customerHtml+"<br>":"")+(memoLine?'<div style="font-size:12px;color:var(--text-muted);margin:6px 0">メモ: '+escAttr(memoLine)+'</div>':"")+renderReservationActionButtons(r)+(r.cancelled?'<button type="button" class="btn btn-sm btn-outline reservation-uncancel-btn" data-res-id="'+r.id+'" style="margin-top:6px;width:auto">キャンセル解除</button>':"")+'<br>コース '+r.duration+'分 '+(r.cancelled?"—":fmt(e.course))+(e.ext>0?" + 延長（"+e.extMin+"分）"+fmt(e.ext):"")+'</div>'+opsHtml+'<div class="reservation-earnings"><span>売上</span><span>'+(r.cancelled?"—":fmt(e.total))+'</span></div>'+tipHtml+'<div class="card-tabs"><button class="btn btn-sm btn-outline card-tab'+(tab==="extend"?" active":"")+'" data-id="'+r.id+'" data-tab="extend">延長</button></div><div class="extend-panel" style="display:'+(tab==="extend"?"block":"none")+'"><div class="extend-btns"><button class="btn btn-sm btn-outline extend-btn" data-id="'+r.id+'" data-min="30">延長30分</button><button class="btn btn-sm btn-outline extend-btn" data-id="'+r.id+'" data-min="60">延長60分</button><button class="btn btn-sm btn-outline extend-btn" data-id="'+r.id+'" data-min="90">延長90分</button></div></div></div>';
+  const extStatus=buildExtensionStatusHtml(r);
+  const extendBtns=buildExtendButtonsHtml(r);
+  return'<div class="reservation-card'+(r.cancelled?" cancelled":"")+'" data-id="'+r.id+'"><div class="reservation-header"><div class="reservation-time">'+fmtReservationTimeDisplay(r.timeStr)+cancelBadge+'</div><span class="reservation-type">'+escAttr(r.type)+'</span></div><div class="reservation-detail"><strong>'+r.duration+'分</strong>'+extNote+'<br>'+(customerHtml?customerHtml+"<br>":"")+(memoLine?'<div style="font-size:12px;color:var(--text-muted);margin:6px 0">メモ: '+escAttr(memoLine)+'</div>':"")+renderReservationActionButtons(r)+(r.cancelled?'<button type="button" class="btn btn-sm btn-outline reservation-uncancel-btn" data-res-id="'+r.id+'" style="margin-top:6px;width:auto">キャンセル解除</button>':"")+'<br>コース '+r.duration+'分 '+(r.cancelled?"—":fmt(e.course))+(e.ext>0?" + 延長（"+e.extMin+"分）"+fmt(e.ext):"")+'</div>'+opsHtml+'<div class="reservation-earnings"><span>売上</span><span>'+(r.cancelled?"—":fmt(e.total))+'</span></div>'+tipHtml+extStatus+extendBtns+'</div>';
 }
 
 function bindReservationCardEvents(container){
   if(!container)return;
-  container.querySelectorAll(".card-tab").forEach(btn=>{
-    btn.addEventListener("click",()=>{reservationTabs[parseInt(btn.dataset.id,10)]=btn.dataset.tab;renderAll()});
-  });
   container.querySelectorAll(".extend-btn").forEach(btn=>{
     btn.addEventListener("click",()=>{
       const r=findReservationById(parseInt(btn.dataset.id,10));
-      if(r&&!r.cancelled){r.extensionMin+=parseInt(btn.dataset.min,10);saveState();renderAll()}
+      if(r&&!r.cancelled){r.extensionMin=(r.extensionMin||0)+parseInt(btn.dataset.min,10);saveState();renderAll()}
+    });
+  });
+  container.querySelectorAll(".extend-remove-btn").forEach(btn=>{
+    btn.addEventListener("click",()=>{
+      const r=findReservationById(parseInt(btn.dataset.id,10));
+      if(r&&!r.cancelled){r.extensionMin=0;saveState();renderAll()}
     });
   });
 }
@@ -1543,14 +1667,6 @@ function renderScheduleDateTabs(){
   el.querySelectorAll(".schedule-date-tab").forEach(btn=>{
     btn.addEventListener("click",()=>{setSelectedScheduleDateId(btn.dataset.dateId);renderAll()});
   });
-  const picker=document.getElementById("schedule-date-picker");
-  if(picker){
-    picker.value=selected;
-    if(!picker.dataset.ready){
-      picker.dataset.ready="1";
-      picker.addEventListener("change",()=>{if(picker.value){setSelectedScheduleDateId(picker.value);renderAll()}});
-    }
-  }
 }
 
 function renderScheduleDayStats(){
@@ -1566,6 +1682,7 @@ function renderScheduleDayStats(){
 }
 
 function renderReservations(){
+  renderManualAddDateTabs();
   renderScheduleDateTabs();renderScheduleDayStats();
   const reservations=getActiveReservations();
   const el=document.getElementById("reservation-list");
@@ -1665,9 +1782,27 @@ function renderCourseBackSettings(){
   });
 }
 
+function renderExtensionBackSettings(){
+  const el=document.getElementById("extension-back-list");if(!el)return;
+  const keys=Object.keys(state.extensionBack||{}).map(Number).sort((a,b)=>a-b);
+  el.innerHTML=keys.map(k=>'<div class="settings-row"><span class="settings-row-label">延長'+k+'分</span><input type="number" data-extension-duration="'+k+'" value="'+state.extensionBack[k]+'" min="0" step="1000"><button type="button" class="btn btn-sm btn-outline btn-remove-extension" data-duration="'+k+'">削除</button></div>').join("");
+  el.querySelectorAll("input[data-extension-duration]").forEach(inp=>{
+    inp.addEventListener("change",()=>{
+      const d=parseInt(inp.dataset.extensionDuration,10);
+      state.extensionBack[d]=parseInt(inp.value,10)||0;saveState();renderAll();
+    });
+  });
+  el.querySelectorAll(".btn-remove-extension").forEach(btn=>{
+    btn.addEventListener("click",()=>{delete state.extensionBack[btn.dataset.duration];saveState();renderSettings();renderAll()});
+  });
+}
+
 function renderOpSettings(){
   const el=document.getElementById("op-list");
-  el.innerHTML=state.ops.map((op,i)=>'<div class="settings-row"><input type="text" data-op-index="'+i+'" data-op-field="key" value="'+escAttr(op.key)+'"><input type="number" data-op-index="'+i+'" data-op-field="price" value="'+op.price+'" min="0" step="500"><button type="button" class="btn btn-sm btn-outline btn-remove-op" data-index="'+i+'">削除</button></div>').join("");
+  el.innerHTML=state.ops.filter(op=>op.key!=="延長").map((op,i)=>{
+    const realIndex=state.ops.indexOf(op);
+    return'<div class="settings-row"><input type="text" data-op-index="'+realIndex+'" data-op-field="key" value="'+escAttr(op.key)+'"><input type="number" data-op-index="'+realIndex+'" data-op-field="price" value="'+op.price+'" min="0" step="500"><button type="button" class="btn btn-sm btn-outline btn-remove-op" data-index="'+realIndex+'">削除</button></div>';
+  }).join("");
   el.querySelectorAll("input[data-op-index]").forEach(inp=>{
     inp.addEventListener("change",()=>{
       const idx=parseInt(inp.dataset.opIndex,10);
@@ -1776,7 +1911,7 @@ function renderSettings(){
   document.getElementById("setting-tip").value=state.tip;
   document.getElementById("setting-display-gross").checked=state.calendarDisplayMode==="gross";
   document.getElementById("setting-display-net").checked=state.calendarDisplayMode==="net";
-  renderCourseBackSettings();renderOpSettings();renderTypeSettings();renderTypeAdjustmentSettings();renderMiscFeeSettings();
+  renderCourseBackSettings();renderExtensionBackSettings();renderOpSettings();renderTypeSettings();renderTypeAdjustmentSettings();renderMiscFeeSettings();
 }
 
 function renderAll(){
@@ -1814,15 +1949,33 @@ function restoreActiveTab(){
 document.querySelectorAll(".tab-item").forEach(tab=>tab.addEventListener("click",()=>switchTab(tab.dataset.screen)));
 document.getElementById("btn-manual-add").addEventListener("click",addManualReservation);
 document.getElementById("manual-type").addEventListener("change",updateManualFormVisibility);
-document.getElementById("manual-customer-search").addEventListener("input",renderManualCustomerSearch);
-document.getElementById("btn-show-new-customer").addEventListener("click",()=>{document.getElementById("manual-new-customer-panel").style.display="block"});
+document.getElementById("manual-guest-name").addEventListener("input",e=>{
+  if(manualSelectedCustomerId){
+    const c=findCustomerById(manualSelectedCustomerId);
+    if(!c||getCustomerDisplayName(c)!==e.target.value.trim()){
+      manualSelectedCustomerId=null;
+    }
+  }
+  manualNewCustomerMode=false;
+  renderManualCustomerPick();
+});
+document.getElementById("btn-manual-new-customer").addEventListener("click",()=>{
+  manualNewCustomerMode=true;
+  manualSelectedCustomerId=null;
+  const query=document.getElementById("manual-guest-name").value.trim();
+  document.getElementById("manual-new-display-name").value=query;
+  document.getElementById("manual-new-customer-panel").style.display="block";
+  renderManualCustomerPick();
+});
 document.getElementById("btn-register-new-customer").addEventListener("click",()=>{
   const display=document.getElementById("manual-new-display-name").value.trim();
   if(!display)return;
   const c=createCustomer(display);if(!c)return;
   manualSelectedCustomerId=c.id;
+  manualNewCustomerMode=false;
+  document.getElementById("manual-guest-name").value=getCustomerDisplayName(c);
   document.getElementById("manual-new-customer-panel").style.display="none";
-  renderManualCustomerSearch();
+  renderManualCustomerPick();
 });
 document.getElementById("customer-search").addEventListener("input",renderCustomers);
 document.getElementById("btn-open-customer-add").addEventListener("click",openCustomerAddModal);
@@ -1882,6 +2035,15 @@ document.getElementById("calendar-day-modal").addEventListener("click",e=>{
     e.target.classList.remove("show");
     delete e.target.dataset.openDateId;
   }
+});
+document.getElementById("btn-add-extension-back").addEventListener("click",()=>{
+  const d=parseInt(document.getElementById("add-extension-duration").value,10);
+  const a=parseInt(document.getElementById("add-extension-amount").value,10);
+  if(!d||d<=0||isNaN(a))return;
+  if(!state.extensionBack)state.extensionBack={};
+  state.extensionBack[d]=a;
+  document.getElementById("add-extension-duration").value="";document.getElementById("add-extension-amount").value="";
+  saveState();renderSettings();renderAll();
 });
 document.getElementById("btn-add-course-back").addEventListener("click",()=>{
   const d=parseInt(document.getElementById("add-course-duration").value,10);
