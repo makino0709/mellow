@@ -1,0 +1,1876 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#e8e6e3">
+<title>Mellow</title>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{--accent:#8b9aab;--accent-soft:#e4e8ef;--accent-muted:#b8c2ce;--surface:#f5f3ef;--beige:#f5f0e8;--greige:#e5e2dc;--lavender:#ebe8f2;--blue-gray:#dde4ea;--white:#fff;--text:#4a4a52;--text-muted:#8a8890;--shadow-sm:0 2px 12px rgba(74,74,82,.06);--radius:20px;--radius-sm:14px;--safe-bottom:env(safe-area-inset-bottom,0px);--tab-h:64px}
+html{font-size:16px;-webkit-text-size-adjust:100%}
+body{font-family:-apple-system,BlinkMacSystemFont,"Hiragino Sans","Hiragino Kaku Gothic ProN","Yu Gothic",sans-serif;background:linear-gradient(165deg,var(--white) 0%,var(--beige) 45%,var(--lavender) 100%);color:var(--text);min-height:100dvh;overflow-x:hidden}
+.app{max-width:430px;margin:0 auto;min-height:100dvh;padding-bottom:calc(var(--tab-h) + var(--safe-bottom) + 12px)}
+.header{padding:52px 20px 16px;text-align:center;background:linear-gradient(180deg,rgba(255,255,255,.95) 0%,transparent 100%)}
+.logo{font-size:28px;font-weight:700;letter-spacing:.12em;color:var(--text)}
+.logo-sub{font-size:11px;color:var(--text-muted);margin-top:4px;letter-spacing:.2em}
+.screen{display:none;padding:0 16px 20px;animation:fadeIn .3s ease}.screen.active{display:block}
+@keyframes fadeIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.card{background:var(--white);border-radius:var(--radius);padding:18px 20px;margin-bottom:14px;box-shadow:var(--shadow-sm);border:1px solid var(--greige);position:relative;overflow:hidden}
+.card::before{content:"";position:absolute;top:0;left:0;right:0;height:3px;background:linear-gradient(90deg,var(--accent-muted),var(--blue-gray));opacity:.7}
+.card-title{font-size:12px;color:var(--text-muted);letter-spacing:.1em;text-transform:uppercase;margin-bottom:8px;font-weight:600}
+.card-value{font-size:36px;font-weight:700;color:var(--accent);line-height:1.1}.card-value.sm{font-size:28px}
+.card-note{font-size:13px;color:var(--text-muted);margin-top:6px}
+.card-row{display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:1px solid rgba(0,0,0,.04)}.card-row:last-child{border-bottom:none}
+.card-row-label{font-size:14px;color:var(--text-muted)}.card-row-value{font-size:16px;font-weight:600;color:var(--text)}.card-row-value.highlight{color:var(--accent);font-size:18px}
+.grid-2{display:grid;grid-template-columns:1fr 1fr;gap:12px}.grid-2 .card{margin-bottom:0;padding:16px}.grid-2 .card-value{font-size:26px}
+.section-title{font-size:15px;font-weight:700;margin:20px 0 12px;color:var(--text);display:flex;align-items:center;gap:8px}
+.section-title::before{content:"";width:4px;height:16px;background:var(--accent-muted);border-radius:2px}
+.tab-bar{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:430px;background:rgba(255,255,255,.92);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);border-top:1px solid var(--greige);display:flex;justify-content:space-around;align-items:center;height:calc(var(--tab-h) + var(--safe-bottom));padding-bottom:var(--safe-bottom);z-index:100}
+.tab-item{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;padding:8px 0;cursor:pointer;border:none;background:none;color:var(--text-muted);font-size:10px;font-weight:600;letter-spacing:.05em;transition:color .2s;-webkit-tap-highlight-color:transparent}
+.tab-item svg{width:24px;height:24px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.tab-item.active{color:var(--accent)}.tab-item.active svg{stroke:var(--accent);fill:var(--accent-soft)}
+textarea{width:100%;min-height:100px;border:1.5px solid var(--greige);border-radius:var(--radius-sm);padding:14px;font-size:14px;line-height:1.6;resize:vertical;background:var(--surface);color:var(--text);font-family:inherit;outline:none}
+textarea:focus{border-color:var(--accent-muted)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:14px 24px;border:none;border-radius:var(--radius-sm);font-size:15px;font-weight:600;cursor:pointer;transition:transform .15s;font-family:inherit;width:100%}.btn:active{transform:scale(.97)}
+.btn-primary{background:var(--accent);color:white;box-shadow:0 4px 16px rgba(139,154,171,.35);margin-top:12px}
+.btn-sm{padding:8px 12px;font-size:12px;border-radius:10px;width:auto;flex:1}
+.btn-outline{background:white;color:var(--accent);border:1.5px solid var(--accent-muted);box-shadow:none}.btn-outline:active{background:var(--accent-soft)}
+.btn-danger{color:#a05050;border-color:#d4a0a0}
+.reservation-card{background:var(--white);border-radius:var(--radius);padding:16px;margin-bottom:12px;box-shadow:var(--shadow-sm);border:1px solid var(--greige)}
+.reservation-header{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:10px}
+.reservation-time{font-size:20px;font-weight:700;color:var(--text)}
+.reservation-type{font-size:11px;font-weight:700;padding:4px 10px;border-radius:20px;background:var(--accent-soft);color:var(--accent)}
+.reservation-detail{font-size:13px;color:var(--text-muted);line-height:1.7;margin-bottom:8px}.reservation-detail strong{color:var(--text);font-weight:600}
+.reservation-ops{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
+.op-tag{font-size:11px;padding:3px 8px;border-radius:8px;background:var(--beige);color:var(--text);font-weight:600}
+.reservation-earnings{display:flex;justify-content:space-between;align-items:center;padding:10px 12px;background:var(--surface);border-radius:var(--radius-sm);margin-bottom:10px;font-size:13px}
+.reservation-earnings span:last-child{font-weight:700;color:var(--accent);font-size:15px}
+.extend-btns{display:flex;gap:8px;flex-wrap:wrap}.card-tabs{display:flex;gap:8px;margin-bottom:10px}
+.card-tab.active{background:var(--accent-soft);border-color:var(--accent);color:var(--accent);font-weight:700}
+.tip-saved{font-size:13px;font-weight:600;color:var(--accent);margin-bottom:8px}
+.op-check-list{display:flex;flex-wrap:wrap;gap:8px 12px}.op-check-item{display:flex;align-items:center;gap:6px;font-size:13px;cursor:pointer}.op-check-item input{width:auto;margin:0;accent-color:var(--accent)}
+.customer-search-results{margin-top:8px;max-height:180px;overflow-y:auto}
+.customer-search-item{width:100%;text-align:left;padding:12px;border:1.5px solid var(--greige);border-radius:var(--radius-sm);background:white;margin-bottom:8px;cursor:pointer;font-family:inherit;display:block;-webkit-tap-highlight-color:transparent}
+.customer-search-item:active,.customer-search-item.selected{background:var(--accent-soft);border-color:var(--accent)}
+.customer-search-item.selected{box-shadow:0 0 0 1px rgba(139,154,171,.35)}
+.customer-search-item-name{font-weight:700;font-size:15px;color:var(--text);margin-bottom:4px}
+.customer-search-item-sub{font-size:12px;color:var(--text-muted);margin-top:3px;line-height:1.45}
+.customer-search-item-memo{font-size:11px;color:var(--text-muted);margin-top:5px;line-height:1.45}
+.customer-pick-list-wrap{margin-top:4px}
+.customer-pick-list-wrap .customer-search-results{max-height:280px;overflow-y:auto;margin-top:0;margin-bottom:0}
+.customer-pick-new-btn{margin-top:8px;width:100%}
+.customer-selected{font-size:13px;color:var(--accent);font-weight:600;margin-top:8px}
+.empty-state{text-align:center;padding:40px 20px;color:var(--text-muted);font-size:14px}
+.empty-state svg{width:48px;height:48px;stroke:var(--accent);opacity:.4;margin-bottom:12px}
+.schedule-item{display:flex;gap:12px;padding:12px 0;border-bottom:1px solid rgba(0,0,0,.04);align-items:center}.schedule-item:last-child{border-bottom:none}
+.schedule-time{font-size:14px;font-weight:700;color:var(--accent);min-width:56px;background:var(--accent-soft);padding:6px 8px;border-radius:10px;text-align:center}
+.schedule-info{flex:1;font-size:13px;line-height:1.5}.schedule-info .sub{color:var(--text-muted);font-size:12px}
+select,input[type="number"],input[type="text"],input[type="date"]{width:100%;padding:12px 14px;border:1.5px solid var(--greige);border-radius:var(--radius-sm);font-size:15px;background:white;color:var(--text);font-family:inherit;outline:none;-webkit-appearance:none;appearance:none}
+select{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%238a8890' stroke-width='2'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 14px center;padding-right:36px}
+.form-group{margin-bottom:16px}.form-label{font-size:13px;font-weight:600;color:var(--text-muted);margin-bottom:6px;display:block}
+.customer-card{background:var(--white);border-radius:var(--radius);padding:16px;margin-bottom:10px;box-shadow:var(--shadow-sm);border:1px solid var(--greige)}
+.customer-name{font-size:17px;font-weight:700;margin-bottom:6px}.customer-meta{font-size:12px;color:var(--text-muted);display:flex;flex-direction:column;gap:4px;margin-bottom:8px}
+.reservation-card.cancelled{opacity:.65;border-color:rgba(158,158,158,.3)}
+.reservation-cancel-badge{display:inline-block;font-size:11px;font-weight:700;color:#fff;background:#9a8490;padding:3px 10px;border-radius:20px;margin-left:8px}
+.customer-card-actions,.reservation-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.reservation-actions .btn{width:auto;flex:1 1 30%;min-width:88px;padding:8px 10px;font-size:12px}.customer-card-actions .btn{flex:1}
+.modal-overlay{position:fixed;inset:0;background:rgba(74,74,82,.4);display:none;align-items:flex-end;justify-content:center;z-index:200;backdrop-filter:blur(4px)}.modal-overlay.show{display:flex}
+.modal{background:white;border-radius:24px 24px 0 0;padding:24px 20px;width:100%;max-width:430px;max-height:80dvh;overflow-y:auto;animation:slideUp .3s ease;padding-bottom:calc(24px + var(--safe-bottom))}
+@keyframes slideUp{from{transform:translateY(100%)}to{transform:none}}
+.modal-title{font-size:18px;font-weight:700;margin-bottom:8px;text-align:center}.modal-desc{font-size:13px;color:var(--text-muted);text-align:center;margin-bottom:20px;line-height:1.6}
+.modal-actions{display:flex;flex-direction:column;gap:10px}
+.customer-pick{padding:14px;border:1.5px solid var(--greige);border-radius:var(--radius-sm);cursor:pointer;text-align:left;background:white}.customer-pick:active{background:var(--accent-soft)}
+.customer-pick-name{font-weight:700;font-size:15px}.customer-pick-meta{font-size:12px;color:var(--text-muted);margin-top:4px}
+.tip-input-wrap{position:relative}.tip-input-wrap::before{content:"¥";position:absolute;left:14px;top:50%;transform:translateY(-50%);color:var(--text-muted);font-weight:600}
+input[type="number"]{padding-left:28px}
+.settings-list{display:flex;flex-direction:column;gap:8px;margin-bottom:12px}
+.settings-row{display:flex;gap:8px;align-items:center}.settings-row input{flex:1;padding-left:14px}.settings-row .btn{flex:0 0 auto;width:auto;min-width:64px;margin-top:0}
+.type-tag{display:flex;align-items:center;justify-content:space-between;padding:8px 12px;background:var(--surface);border-radius:10px;margin-bottom:8px;font-size:14px}
+.type-tag button{border:none;background:none;color:#a05050;cursor:pointer;font-size:16px}
+.add-row{display:flex;gap:8px;margin-top:8px;flex-wrap:wrap}.add-row input,.add-row select{flex:1;min-width:80px;padding-left:14px}.add-row .btn{width:auto;margin-top:0}
+.calendar-nav{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;gap:8px}
+.calendar-nav-title{font-size:17px;font-weight:700;color:var(--text);flex:1;text-align:center}
+.calendar-nav .btn{margin-top:0;width:auto;min-width:44px;padding:8px 12px}
+.calendar-weekdays{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin-bottom:4px}
+.calendar-weekday{font-size:11px;text-align:center;color:var(--text-muted);font-weight:600;padding:4px 0}
+.calendar-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin-bottom:16px}
+.calendar-day{min-height:76px;border:1px solid var(--greige);border-radius:10px;padding:5px 4px;background:var(--white);cursor:pointer;text-align:left;display:flex;flex-direction:column;font-family:inherit;-webkit-tap-highlight-color:transparent}
+.calendar-day:active{background:var(--accent-soft)}
+.calendar-day.other-month{opacity:.4;background:var(--surface)}
+.calendar-day.today{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent-soft)}
+.calendar-day.has-data{background:linear-gradient(180deg,var(--white) 0%,var(--blue-gray) 120%)}
+.calendar-day-num{font-weight:700;font-size:13px;color:var(--text);line-height:1.2}
+.calendar-day-amt{font-size:10px;font-weight:600;color:var(--accent);margin-top:3px;line-height:1.3;word-break:break-all}
+.calendar-day-count{font-size:10px;color:var(--text-muted);margin-top:auto;padding-top:2px}
+.calendar-month-summary{margin-top:8px}
+.display-mode-options{display:flex;flex-direction:column;gap:10px}
+.display-mode-option{display:flex;align-items:center;gap:8px;font-size:14px;cursor:pointer}
+.display-mode-option input{width:auto;margin:0;accent-color:var(--accent)}
+.tab-item{font-size:9px}
+.home-dashboard{display:flex;flex-direction:column;gap:12px}
+.home-grid-2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.home-stat-card{margin-bottom:0;padding:16px 14px;text-align:center;min-height:96px;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.home-stat-card .card-note{margin-top:2px}
+.home-stat-primary{padding:18px 14px;min-height:104px}
+.home-stat-primary .card-title{font-size:11px;color:var(--accent);margin-bottom:10px}
+.home-stat-primary .card-value{font-size:34px;line-height:1.05}
+.home-stat-card:not(.home-stat-primary) .card-value{font-size:24px}
+.home-hero-card{margin-bottom:0;padding:26px 20px 28px;text-align:center;background:linear-gradient(155deg,var(--white) 0%,var(--blue-gray) 85%);border-color:rgba(139,154,171,.45);box-shadow:0 6px 24px rgba(139,154,171,.18)}
+.home-hero-card::before{height:4px;opacity:1;background:linear-gradient(90deg,var(--accent-muted),var(--accent))}
+.home-hero-card .card-title{font-size:13px;letter-spacing:.12em;margin-bottom:10px}
+.home-hero-value{font-size:44px;font-weight:700;color:var(--accent);line-height:1.1;letter-spacing:-.02em}
+.home-goal-card{margin-bottom:0;padding:18px 20px}
+.home-goal-amounts{font-size:22px;font-weight:700;color:var(--text);margin:6px 0 8px;line-height:1.3}
+.home-goal-amounts span{color:var(--accent)}
+.home-goal-remaining{font-size:15px;color:var(--text-muted);margin-bottom:14px}
+.home-goal-remaining strong{font-weight:700;color:var(--accent)}
+.home-progress-wrap{display:flex;align-items:center;gap:12px}
+.home-progress-bar{flex:1;height:10px;background:var(--greige);border-radius:99px;overflow:hidden}
+.home-progress-fill{height:100%;width:0;background:linear-gradient(90deg,var(--accent-muted),var(--accent));border-radius:99px;transition:width .35s ease}
+.home-progress-pct{font-size:14px;font-weight:700;color:var(--accent);min-width:44px;text-align:right;flex-shrink:0}
+.home-earnings-card{margin-bottom:0;padding:18px 20px}
+.home-earnings-row{display:flex;justify-content:space-between;align-items:center;padding:7px 0;font-size:14px}
+.home-earnings-label{color:var(--text-muted);font-weight:600}
+.home-earnings-value{font-weight:700;color:var(--text)}
+.home-earnings-deduct .home-earnings-value{color:#a07070}
+.home-earnings-add .home-earnings-value{color:var(--accent)}
+.home-earnings-divider{height:1px;background:var(--greige);margin:10px 0 12px}
+.home-earnings-net{display:flex;justify-content:space-between;align-items:center}
+.home-earnings-net .home-earnings-label{font-size:13px;color:var(--text-muted);font-weight:600}
+.home-earnings-net .card-value{font-size:32px;margin:0}
+.misc-panel{margin-top:14px;padding-top:14px;border-top:1px solid var(--greige)}
+.misc-tier-card{padding:12px 14px;border:1px solid var(--greige);border-radius:var(--radius-sm);margin-bottom:10px;background:var(--surface)}
+.misc-tier-range{font-size:14px;font-weight:700;color:var(--text);margin-bottom:10px;line-height:1.5}
+.misc-tier-range-fee{color:var(--accent);font-weight:700}
+.misc-tier-field-row{display:flex;align-items:center;gap:8px;margin-bottom:8px}
+.misc-tier-field-row:last-of-type{margin-bottom:0}
+.misc-tier-field-label{font-size:12px;font-weight:600;color:var(--text-muted);min-width:72px;flex-shrink:0}
+.misc-tier-field-row input{flex:1;padding-left:14px;margin:0}
+.misc-tier-open-note{font-size:12px;color:var(--text-muted);margin-bottom:8px}
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="header">
+    <div class="logo">Mellow</div>
+    <div class="logo-sub">手取り・予定管理</div>
+  </header>
+  <section id="screen-home" class="screen active">
+    <div class="home-dashboard">
+      <div class="card home-earnings-card">
+        <div class="home-earnings-row">
+          <span class="home-earnings-label">今日の売上</span>
+          <span class="home-earnings-value" id="home-today-gross">¥0</span>
+        </div>
+        <div class="home-earnings-row home-earnings-deduct">
+          <span class="home-earnings-label">雑費</span>
+          <span class="home-earnings-value" id="home-today-misc">-¥0</span>
+        </div>
+        <div class="home-earnings-row home-earnings-add">
+          <span class="home-earnings-label">チップ</span>
+          <span class="home-earnings-value" id="home-today-tips">+¥0</span>
+        </div>
+        <div class="home-earnings-divider"></div>
+        <div class="home-earnings-net">
+          <span class="home-earnings-label">今日の手取り</span>
+          <div class="card-value" id="home-today-net">¥0</div>
+        </div>
+      </div>
+      <div class="home-grid-2">
+        <div class="card home-stat-card">
+          <div class="card-title">今日の予約</div>
+          <div class="card-value" id="home-today-count">0</div>
+          <div class="card-note">件</div>
+        </div>
+        <div class="card home-stat-card">
+          <div class="card-title">残り予約数</div>
+          <div class="card-value" id="home-remaining-count">0</div>
+          <div class="card-note">件</div>
+        </div>
+      </div>
+      <div class="card home-hero-card">
+        <div class="card-title">次の予約まで</div>
+        <div class="home-hero-value" id="home-next-wait">—</div>
+      </div>
+      <div class="card home-goal-card">
+        <div class="card-title">今日の目標</div>
+        <div class="home-goal-amounts"><span id="home-goal-current">¥0</span> / <span id="home-goal-target">—</span></div>
+        <div class="home-goal-remaining">あと <strong id="home-goal-remaining">—</strong></div>
+        <div class="home-progress-wrap">
+          <div class="home-progress-bar"><div class="home-progress-fill" id="home-goal-progress-fill"></div></div>
+          <span class="home-progress-pct" id="home-goal-progress-pct">—</span>
+        </div>
+      </div>
+    </div>
+    <div class="section-title">今日の予定</div>
+    <div class="card" id="home-schedule-list"><div class="empty-state">予約タブで予約を追加してください</div></div>
+  </section>
+  <section id="screen-calendar" class="screen">
+    <div class="calendar-nav">
+      <button type="button" class="btn btn-sm btn-outline" id="calendar-prev-month">‹</button>
+      <div class="calendar-nav-title" id="calendar-month-label">—</div>
+      <button type="button" class="btn btn-sm btn-outline" id="calendar-next-month">›</button>
+    </div>
+    <div class="calendar-weekdays">
+      <div class="calendar-weekday">日</div><div class="calendar-weekday">月</div><div class="calendar-weekday">火</div>
+      <div class="calendar-weekday">水</div><div class="calendar-weekday">木</div><div class="calendar-weekday">金</div><div class="calendar-weekday">土</div>
+    </div>
+    <div class="calendar-grid" id="calendar-grid"></div>
+  <div class="section-title" id="calendar-month-summary-title">今月</div>
+    <div class="card calendar-month-summary" id="calendar-month-summary"></div>
+  </section>
+  <section id="screen-schedule" class="screen">
+    <div class="section-title">予約を追加</div>
+    <div class="card" id="manual-reservation-form">
+      <div class="form-group"><label class="form-label">開始時間</label><select id="manual-time"></select></div>
+      <div class="form-group"><label class="form-label">コース</label><select id="manual-duration"></select></div>
+      <div class="form-group"><label class="form-label">種別</label><select id="manual-type"></select></div>
+      <div class="form-group"><label class="form-label">オプション</label><div id="manual-op-list" class="op-check-list"></div></div>
+      <div class="form-group"><label class="form-label">チップ（円）</label><input type="number" id="manual-tip" value="0" min="0" step="1000"></div>
+      <div class="form-group"><label class="form-label">相手 / 顧客名</label><input type="text" id="manual-guest-name" placeholder="名前を入力"></div>
+      <div class="form-group" id="manual-customer-wrap" style="display:none">
+        <label class="form-label">顧客を検索</label>
+        <input type="text" id="manual-customer-search" placeholder="表示名で検索">
+        <div id="manual-customer-results" class="customer-search-results"></div>
+        <div id="manual-customer-selected" class="customer-selected" style="display:none"></div>
+        <button type="button" class="btn btn-sm btn-outline" id="btn-show-new-customer" style="width:100%;margin-top:8px;display:none">新しい顧客として登録</button>
+        <div id="manual-new-customer-panel" style="display:none;margin-top:10px">
+          <div class="form-group"><label class="form-label">表示名</label><input type="text" id="manual-new-display-name"></div>
+          <button type="button" class="btn btn-sm btn-primary" id="btn-register-new-customer" style="width:100%;margin-top:0">登録して選択</button>
+        </div>
+      </div>
+      <div class="form-group"><label class="form-label">メモ</label><textarea id="manual-memo" rows="2" placeholder="予約メモ"></textarea></div>
+      <button class="btn btn-primary" id="btn-manual-add" style="margin-top:0">予約を追加</button>
+    </div>
+    <div id="schedule-date-tabs" class="card-tabs" style="margin-bottom:12px;flex-wrap:wrap;display:flex;gap:8px"></div>
+    <div class="form-group" style="margin-bottom:12px"><label class="form-label">日付選択</label><input type="date" id="schedule-date-picker"></div>
+    <div class="card" id="schedule-day-stats" style="margin-bottom:14px;display:none"></div>
+    <div class="section-title">予約一覧</div>
+    <div id="reservation-list"><div class="empty-state"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg><p>予約を追加してください</p></div></div>
+  </section>
+  <section id="screen-customers" class="screen">
+    <div class="section-title">顧客</div>
+    <button type="button" class="btn btn-primary" id="btn-open-customer-add" style="margin-top:0;margin-bottom:14px">＋ 顧客を追加</button>
+    <div class="card"><div class="form-group" style="margin-bottom:0"><label class="form-label">顧客検索</label><input type="text" id="customer-search" placeholder="表示名・メモで検索"></div></div>
+    <div id="customer-list"><div class="empty-state"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg><p>まだ顧客メモがありません<br>「顧客を追加」から登録できます</p></div></div>
+  </section>
+  <section id="screen-settings" class="screen">
+    <div class="section-title">目標・チップ</div>
+    <div class="card">
+      <div class="form-group"><label class="form-label">目標金額（円）</label><div class="tip-input-wrap"><input type="number" id="setting-goal" value="0" min="0" step="10000"></div></div>
+      <div class="form-group"><label class="form-label">今日のチップ（円）</label><div class="tip-input-wrap"><input type="number" id="setting-tip" value="0" min="0" step="1000"></div></div>
+    </div>
+    <div class="section-title">コースバック</div>
+    <div class="card"><div id="course-back-list" class="settings-list"></div><div class="add-row"><input type="number" id="add-course-duration" placeholder="分" min="1"><input type="number" id="add-course-amount" placeholder="円" min="0" step="1000"><button type="button" class="btn btn-sm btn-outline" id="btn-add-course-back">追加</button></div></div>
+    <div class="section-title">オプション</div>
+    <div class="card">
+      <div id="op-list" class="settings-list"></div>
+      <div class="add-row"><input type="text" id="add-op-name" placeholder="オプション名"><input type="number" id="add-op-price" placeholder="円" min="0" step="500"><button type="button" class="btn btn-sm btn-outline" id="btn-add-op">追加</button></div>
+      <div class="card-note" style="margin-top:8px">名称と金額は自由に編集・追加・削除できます</div>
+    </div>
+    <div class="section-title">種別</div>
+    <div class="card"><div id="type-list"></div><div class="add-row"><input type="text" id="add-type-name" placeholder="種別名"><button type="button" class="btn btn-sm btn-outline" id="btn-add-type">追加</button></div></div>
+    <div class="section-title">雑費設定</div>
+    <div class="card">
+      <div class="display-mode-options">
+        <label class="display-mode-option"><input type="radio" name="misc-fee-mode" value="none" id="setting-misc-none"> 雑費なし</label>
+        <label class="display-mode-option"><input type="radio" name="misc-fee-mode" value="fixed" id="setting-misc-fixed-mode"> 固定額</label>
+        <label class="display-mode-option"><input type="radio" name="misc-fee-mode" value="tiered" id="setting-misc-tiered-mode"> 売上金額に応じた段階制</label>
+      </div>
+      <div id="misc-fixed-panel" class="misc-panel" style="display:none">
+        <div class="form-group" style="margin-bottom:0"><label class="form-label">1日あたり（円）</label><div class="tip-input-wrap"><input type="number" id="setting-misc-fixed-amount" value="0" min="0" step="500"></div></div>
+        <div class="card-note" style="margin-top:8px">その日に売上がある場合、手取りから1日1回引かれます</div>
+      </div>
+      <div id="misc-tiered-panel" class="misc-panel" style="display:none">
+        <div id="misc-tier-list" class="settings-list"></div>
+        <div class="add-row">
+          <input type="number" id="add-tier-max" placeholder="上限金額" min="1" step="1000">
+          <input type="number" id="add-tier-amount" placeholder="雑費" min="0" step="500">
+          <button type="button" class="btn btn-sm btn-outline" id="btn-add-tier">段階を追加</button>
+        </div>
+        <div class="card-note" style="margin-top:8px">上限と雑費を入力して追加してください。下限は前の段階から自動計算されます。最後の段階は「〜円以上」として扱われます。</div>
+      </div>
+    </div>
+    <div class="section-title">カレンダー表示</div>
+    <div class="card">
+      <div class="display-mode-options">
+        <label class="display-mode-option"><input type="radio" name="calendar-display-mode" value="gross" id="setting-display-gross"> 売上表示</label>
+        <label class="display-mode-option"><input type="radio" name="calendar-display-mode" value="net" id="setting-display-net"> 手取り表示</label>
+      </div>
+      <div class="card-note" style="margin-top:10px">カレンダーの各日に表示する金額を切り替えます</div>
+    </div>
+  </section>
+</div>
+<nav class="tab-bar">
+  <button class="tab-item active" data-screen="home"><svg viewBox="0 0 24 24"><path d="M3 9.5L12 3l9 6.5V20a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9.5z"/><path d="M9 21V12h6v9"/></svg>ホーム</button>
+  <button class="tab-item" data-screen="calendar"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>カレンダー</button>
+  <button class="tab-item" data-screen="schedule"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M8 12h8M8 16h5"/></svg>予約</button>
+  <button class="tab-item" data-screen="customers"><svg viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg>顧客</button>
+  <button class="tab-item" data-screen="settings"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2"/></svg>設定</button>
+</nav>
+<div class="modal-overlay" id="customer-modal"><div class="modal"><div class="modal-title">お客様の確認</div><div class="modal-desc" id="modal-desc"></div><div class="modal-actions" id="modal-actions"></div></div></div>
+<div class="modal-overlay" id="customer-edit-modal"><div class="modal"><div class="modal-title">顧客情報を編集</div>
+  <div class="form-group"><label class="form-label">表示名</label><input type="text" id="edit-customer-display"></div>
+  <div class="form-group"><label class="form-label">本指名回数</label><input type="number" id="edit-customer-hon-count" min="0" step="1" value="0"></div>
+  <div class="form-group"><label class="form-label">前回会った日</label><input type="text" id="edit-customer-last-visit" placeholder="例: 2026/06/21"></div>
+  <div class="form-group"><label class="form-label">前回コース</label><input type="text" id="edit-customer-last-course" placeholder="例: 90分"></div>
+  <div class="form-group"><label class="form-label">最長コース（分）</label><input type="number" id="edit-customer-max-course" min="0" step="1"></div>
+  <div class="form-group"><label class="form-label">総チップ額（円）</label><input type="number" id="edit-customer-total-tips" min="0" step="1000"></div>
+  <div class="form-group"><label class="form-label">自由メモ</label><textarea id="edit-customer-memo" rows="5"></textarea></div>
+  <button class="btn btn-primary" id="btn-save-customer-edit">保存</button>
+  <button class="btn btn-outline btn-danger" id="btn-delete-customer-edit" style="width:100%;margin-top:10px">削除</button>
+</div></div>
+<div class="modal-overlay" id="customer-add-modal"><div class="modal"><div class="modal-title">顧客を追加</div>
+  <div class="form-group"><label class="form-label">表示名</label><input type="text" id="add-customer-display" placeholder="名前を入力"></div>
+  <div class="form-group"><label class="form-label">本指名回数</label><input type="number" id="add-customer-hon-count" min="0" step="1" value="0"></div>
+  <div class="form-group"><label class="form-label">前回会った日</label><input type="text" id="add-customer-last-visit" placeholder="例: 2026/06/21"></div>
+  <div class="form-group"><label class="form-label">前回コース</label><input type="text" id="add-customer-last-course" placeholder="例: 90分"></div>
+  <div class="form-group"><label class="form-label">最長コース（分）</label><input type="number" id="add-customer-max-course" min="0" step="1" value="0"></div>
+  <div class="form-group"><label class="form-label">総チップ額（円）</label><div class="tip-input-wrap"><input type="number" id="add-customer-total-tips" min="0" step="1000" value="0"></div></div>
+  <div class="form-group"><label class="form-label">自由メモ</label><textarea id="add-customer-memo" rows="5" placeholder="メモを入力"></textarea></div>
+  <button class="btn btn-primary" id="btn-save-customer-add">追加</button>
+  <button type="button" class="btn btn-outline" id="btn-cancel-customer-add" style="width:100%;margin-top:10px">キャンセル</button>
+</div></div>
+<div class="modal-overlay" id="reservation-edit-modal"><div class="modal"><div class="modal-title">予約を編集</div>
+  <div class="form-group"><label class="form-label">開始時間</label><select id="edit-res-time"></select></div>
+  <div class="form-group"><label class="form-label">コース</label><select id="edit-res-duration"></select></div>
+  <div class="form-group"><label class="form-label">種別</label><select id="edit-res-type"></select></div>
+  <div class="form-group"><label class="form-label">オプション</label><div id="edit-res-op-list" class="op-check-list"></div></div>
+  <div class="form-group"><label class="form-label">チップ（円）</label><input type="number" id="edit-res-tip" min="0" step="1000" value="0"></div>
+  <div class="form-group"><label class="form-label">相手 / 顧客名</label><input type="text" id="edit-res-guest-name"></div>
+  <div class="form-group"><label class="form-label">メモ</label><textarea id="edit-res-memo" rows="3"></textarea></div>
+  <button class="btn btn-primary" id="btn-save-reservation-edit">保存</button>
+  <button class="btn btn-outline" id="btn-cancel-reservation-edit" style="width:100%;margin-top:10px">キャンセル扱いにする</button>
+  <button class="btn btn-outline btn-danger" id="btn-delete-reservation-edit" style="width:100%;margin-top:10px">削除</button>
+</div></div>
+<div class="modal-overlay" id="reservation-delete-modal"><div class="modal"><div class="modal-title">予約の削除</div><div class="modal-desc">この予約を削除しますか？</div><div class="modal-actions"><button class="btn btn-primary" id="btn-confirm-delete-reservation">削除する</button><button class="btn btn-outline" id="btn-abort-delete-reservation">キャンセル</button></div></div></div>
+<div class="modal-overlay" id="reservation-name-edit-modal"><div class="modal"><div class="modal-title">名前を編集</div>
+  <div id="name-edit-hon-wrap">
+    <div class="form-group"><label class="form-label">顧客を検索</label><input type="text" id="name-edit-search" placeholder="表示名・メモで検索"></div>
+    <div class="customer-pick-list-wrap">
+      <div id="name-edit-results" class="customer-search-results"></div>
+      <button type="button" class="btn btn-outline customer-pick-new-btn" id="btn-name-edit-new-customer">新しい顧客として登録</button>
+    </div>
+    <div id="name-edit-new-panel" style="display:none;margin-top:12px">
+      <div class="form-group"><label class="form-label">表示名</label><input type="text" id="name-edit-new-display"></div>
+      <div class="form-group"><label class="form-label">自由メモ</label><textarea id="name-edit-new-memo" rows="4"></textarea></div>
+    </div>
+  </div>
+  <div id="name-edit-display-wrap" style="display:none"><div class="form-group"><label class="form-label">表示名</label><input type="text" id="name-edit-display-only"></div></div>
+  <button class="btn btn-primary" id="btn-save-name-edit">保存</button>
+</div></div>
+<div class="modal-overlay" id="reservation-memo-modal"><div class="modal"><div class="modal-title">メモ</div>
+  <div class="form-group"><label class="form-label">予約メモ</label><textarea id="res-memo-edit" rows="5"></textarea></div>
+  <div class="form-group" id="res-customer-memo-wrap" style="display:none"><label class="form-label">顧客メモ</label><textarea id="res-customer-memo-edit" rows="5"></textarea></div>
+  <button class="btn btn-primary" id="btn-save-res-memo">保存</button>
+</div></div>
+<div class="modal-overlay" id="calendar-day-modal">
+  <div class="modal">
+    <div class="modal-title" id="calendar-day-modal-title">—</div>
+    <div class="card" style="margin-bottom:14px;padding:14px 16px">
+      <div class="card-row"><span class="card-row-label">売上</span><span class="card-row-value" id="calendar-day-gross">¥0</span></div>
+      <div class="card-row"><span class="card-row-label">雑費</span><span class="card-row-value" id="calendar-day-misc">-¥0</span></div>
+      <div class="card-row"><span class="card-row-label">チップ</span><span class="card-row-value" id="calendar-day-tips">¥0</span></div>
+      <div class="card-row"><span class="card-row-label">手取り</span><span class="card-row-value highlight" id="calendar-day-net">¥0</span></div>
+      <div class="card-row"><span class="card-row-label">予約件数</span><span class="card-row-value" id="calendar-day-count">0件</span></div>
+      <div class="card-row"><span class="card-row-label">本指名数</span><span class="card-row-value" id="calendar-day-hon">0本</span></div>
+    </div>
+    <div class="section-title" style="margin-top:0">予約一覧</div>
+    <div id="calendar-day-reservation-list" class="reservation-list-container"></div>
+    <button type="button" class="btn btn-outline" id="btn-close-calendar-day" style="margin-top:12px">閉じる</button>
+  </div>
+</div>
+<script>
+(function(){
+"use strict";
+
+const STORAGE_KEY = "mellowData";
+const TAB_STORAGE_KEY = "mellowActiveTab";
+const VALID_TABS = ["home","calendar","schedule","customers","settings"];
+
+const DEFAULT_COURSE_DURATIONS = [60,75,80,90,100,120,150,180,210];
+for(let m=240;m<=720;m+=30)DEFAULT_COURSE_DURATIONS.push(m);
+
+const DEFAULT_COURSE_BACK = {60:12000,75:14000,90:16000,120:22000};
+const DEFAULT_OPS = [
+  {key:"オプションA",price:1000},
+  {key:"オプションB",price:1000},
+  {key:"オプションC",price:5000},
+  {key:"延長",price:0},
+  {key:"指名料",price:0},
+  {key:"その他",price:0}
+];
+const DEFAULT_TYPES = ["本指名","写真指名","フリー","姫予約"];
+const CUSTOMER_REGISTER_TYPES = ["本指名","写真指名","フリー"];
+
+function isCustomerRegisterType(type){
+  return CUSTOMER_REGISTER_TYPES.includes(type);
+}
+
+function isHonShimeiType(type){
+  return type==="本指名";
+}
+
+let reservationIdSeq = 1;
+let customerIdSeq = 1;
+const reservationTabs = {};
+let manualSelectedCustomerId = null;
+let editingCustomerId = null;
+let editingNameReservationId = null;
+let nameEditSelectedCustomerId = null;
+let nameEditNewCustomerMode = false;
+let editingMemoReservationId = null;
+let editingReservationId = null;
+let pendingDeleteReservationId = null;
+let calendarViewYear = null;
+let calendarViewMonth = null;
+
+const state = {
+  goalAmount: 0,
+  tip: 0,
+  calendarDisplayMode: "net",
+  miscFee: { mode: "none", fixedAmount: 2000, tiers: [] },
+  courseDurations: DEFAULT_COURSE_DURATIONS.slice(),
+  courseBack: Object.assign({}, DEFAULT_COURSE_BACK),
+  ops: DEFAULT_OPS.map(o=>({...o})),
+  types: DEFAULT_TYPES.slice(),
+  reservationsByDate: {},
+  selectedScheduleDateId: null,
+  customers: []
+};
+
+function buildTimeOptions(){
+  const opts=[];
+  for(let h=0;h<24;h++){
+    for(let mn=0;mn<60;mn+=30){
+      const value=h+":"+String(mn).padStart(2,"0");
+      opts.push({value,label:value});
+    }
+  }
+  return opts;
+}
+const TIME_OPTIONS = buildTimeOptions();
+
+function fmt(n){return "¥"+n.toLocaleString("ja-JP")}
+
+function fmtMiscFee(n){return n>0?"-"+fmt(n):"-¥0"}
+
+function fmtTipPlus(n){
+  if(n>0)return "+"+fmt(n);
+  return "+¥0";
+}
+
+function fmtClockDisplay(clockStr){
+  const m=String(clockStr).trim().match(/^(\d{1,2}):(\d{2})$/);
+  if(!m)return clockStr;
+  return parseInt(m[1],10)+":"+String(parseInt(m[2],10)).padStart(2,"0");
+}
+
+function fmtReservationTimeDisplay(timeStr){
+  const m=String(timeStr||"").match(/(\d{1,2})時(\d{1,2})分/);
+  if(!m)return timeStr;
+  return fmtClockDisplay(parseInt(m[1],10)+":"+String(parseInt(m[2],10)).padStart(2,"0"));
+}
+
+function parseClockInput(str){
+  if(!str)return null;
+  const m=String(str).trim().match(/^(\d{1,2}):(\d{2})$/);
+  if(!m)return null;
+  const h=parseInt(m[1],10),mn=parseInt(m[2],10);
+  if(mn<0||mn>59||h<0||h>23)return null;
+  return h*60+mn;
+}
+
+function clockToTimeStr(clock){
+  const m=String(clock).match(/^(\d{1,2}):(\d{2})$/);
+  if(!m)return clock;
+  return parseInt(m[1],10)+"時"+parseInt(m[2],10)+"分";
+}
+
+function clockFromReservation(r){
+  if(r.timeMin!=null){
+    const h=Math.floor(r.timeMin/60),mn=r.timeMin%60;
+    return h+":"+String(mn).padStart(2,"0");
+  }
+  const m=String(r.timeStr||"").match(/(\d{1,2})時(\d{1,2})分/);
+  if(!m)return"18:00";
+  return parseInt(m[1],10)+":"+String(parseInt(m[2],10)).padStart(2,"0");
+}
+
+function getNowMinutes(){
+  const d=new Date();
+  return d.getHours()*60+d.getMinutes();
+}
+
+function formatDateId(d){
+  d=d||new Date();
+  return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
+}
+
+function getTodayDateId(){return formatDateId(new Date())}
+
+function getTomorrowDateId(){
+  const d=new Date();d.setDate(d.getDate()+1);return formatDateId(d);
+}
+
+function getCurrentMonthPrefix(){
+  const d=new Date();
+  return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0");
+}
+
+function formatDateTabLabel(dateId){
+  if(dateId===getTodayDateId())return"今日";
+  if(dateId===getTomorrowDateId())return"明日";
+  const p=dateId.split("-").map(Number);
+  return p[1]+"/"+p[2];
+}
+
+function getReservationsForDate(dateId){
+  if(!state.reservationsByDate[dateId])state.reservationsByDate[dateId]=[];
+  return state.reservationsByDate[dateId];
+}
+
+function getSelectedScheduleDateId(){return state.selectedScheduleDateId||getTodayDateId()}
+
+function setSelectedScheduleDateId(dateId){state.selectedScheduleDateId=dateId;saveState()}
+
+function getTodayReservations(){return getReservationsForDate(getTodayDateId())}
+
+function getActiveReservations(){return getReservationsForDate(getSelectedScheduleDateId())}
+
+function findReservationById(id){
+  for(const arr of Object.values(state.reservationsByDate)){
+    const r=arr.find(x=>x.id===id);
+    if(r)return r;
+  }
+  return null;
+}
+
+function findReservationDateId(resId){
+  for(const dateId of Object.keys(state.reservationsByDate)){
+    if((state.reservationsByDate[dateId]||[]).some(r=>r.id===resId))return dateId;
+  }
+  return null;
+}
+
+function updateReservationIdSeq(){
+  let max=0;
+  for(const arr of Object.values(state.reservationsByDate)){
+    for(const r of arr)max=Math.max(max,r.id||0);
+  }
+  reservationIdSeq=max+1;
+}
+
+function prunePastReservations(){
+  /* カレンダー集計のため予約データは保持 */
+}
+
+function getCalendarViewParts(){
+  if(calendarViewYear==null||calendarViewMonth==null){
+    const d=new Date();
+    calendarViewYear=d.getFullYear();
+    calendarViewMonth=d.getMonth()+1;
+  }
+  return{year:calendarViewYear,month:calendarViewMonth};
+}
+
+function setCalendarViewMonth(year,month){
+  calendarViewYear=year;
+  calendarViewMonth=month;
+  saveState();
+}
+
+function formatMonthLabel(year,month){
+  return year+"年"+month+"月";
+}
+
+function formatDateLabel(dateId){
+  const p=dateId.split("-").map(Number);
+  return p[0]+"年"+p[1]+"月"+p[2]+"日";
+}
+
+function fmtCalendarDayAmount(n){
+  return fmt(n);
+}
+
+function getAllScheduleDateIds(){
+  const ids=new Set(Object.keys(state.reservationsByDate).filter(k=>(state.reservationsByDate[k]||[]).length>0));
+  ids.add(getTodayDateId());ids.add(getTomorrowDateId());ids.add(getSelectedScheduleDateId());
+  return Array.from(ids).sort();
+}
+
+function onDayChange(){state.tip=0;prunePastReservations();updateReservationIdSeq();Object.keys(reservationTabs).forEach(k=>delete reservationTabs[k])}
+
+function saveState(){
+  try{
+    localStorage.setItem(STORAGE_KEY,JSON.stringify({
+      savedDateId:getTodayDateId(),
+      goalAmount:state.goalAmount,
+      tip:state.tip,
+      calendarDisplayMode:state.calendarDisplayMode,
+      miscFee:state.miscFee,
+      calendarViewYear:calendarViewYear,
+      calendarViewMonth:calendarViewMonth,
+      courseDurations:state.courseDurations,
+      courseBack:state.courseBack,
+      ops:state.ops,
+      types:state.types,
+      reservationsByDate:state.reservationsByDate,
+      selectedScheduleDateId:getSelectedScheduleDateId(),
+      customers:state.customers
+    }));
+  }catch(e){}
+}
+
+function migrateCustomer(c){
+  return{
+    id:c.id||0,
+    displayName:c.displayName||c.shopName||c.name||"",
+    honCount:typeof c.honCount==="number"?c.honCount:0,
+    lastVisitDate:c.lastVisitDate||c.lastVisit||"",
+    totalTips:c.totalTips||0,
+    maxCourse:c.maxCourse||0,
+    lastCourse:c.lastCourse||"",
+    memo:c.memo||""
+  };
+}
+
+function migrateReservation(r){
+  if(r.guestDisplayName==null)r.guestDisplayName=r.customerName||"";
+  if(r.customerName==null)r.customerName="";
+  if(r.memo==null)r.memo="";
+  if(r.cancelled==null)r.cancelled=false;
+  if(r.extensionMin==null)r.extensionMin=0;
+  if(r.tip==null)r.tip=0;
+  if(r.ops==null)r.ops=[];
+  if(r.customerLinked==null)r.customerLinked=!!(r.customerStatsApplied||r.linkedCustomerId||r.customerId);
+  if(r.linkedCustomerId==null)r.linkedCustomerId=r.customerId||null;
+  if(r.customerStatsApplied==null)r.customerStatsApplied=!!r.customerLinked;
+}
+
+function migrateMiscFee(data){
+  const def={mode:"none",fixedAmount:2000,tiers:[]};
+  if(!data||typeof data!=="object")return def;
+  const mode=["none","fixed","tiered"].includes(data.mode)?data.mode:"none";
+  const fixedAmount=typeof data.fixedAmount==="number"?data.fixedAmount:2000;
+  const tiers=normalizeMiscTiers(Array.isArray(data.tiers)?data.tiers:[]);
+  return{mode,fixedAmount,tiers};
+}
+
+function normalizeMiscTiers(rawTiers){
+  if(!Array.isArray(rawTiers)||!rawTiers.length)return [{max:null,amount:0}];
+  const tiers=rawTiers.map(t=>({
+    max:t.max==null||t.max===""?null:(typeof t.max==="number"?t.max:parseInt(t.max,10)||null),
+    amount:typeof t.amount==="number"?t.amount:0
+  }));
+  const bounded=tiers.filter(t=>t.max!=null).sort((a,b)=>a.max-b.max);
+  const openTiers=tiers.filter(t=>t.max==null);
+  const openAmount=openTiers.length?openTiers[openTiers.length-1].amount:0;
+  return bounded.length?[...bounded,{max:null,amount:openAmount}]:[{max:null,amount:openAmount}];
+}
+
+function sortMiscTiers(tiers){
+  return tiers.slice().sort((a,b)=>{
+    if(a.max==null)return 1;
+    if(b.max==null)return -1;
+    return a.max-b.max;
+  });
+}
+
+function getTierLowerBound(tiers,index){
+  if(index<=0)return 1;
+  return(tiers[index-1].max||0)+1;
+}
+
+function formatTierDisplayLabel(tiers,index){
+  const t=tiers[index];
+  const lower=getTierLowerBound(tiers,index);
+  const isLast=index===tiers.length-1;
+  if(index===0&&t.max!=null)return "〜"+t.max.toLocaleString("ja-JP")+"円";
+  if(isLast&&t.max==null)return lower.toLocaleString("ja-JP")+"円〜";
+  if(t.max!=null)return lower.toLocaleString("ja-JP")+"円〜"+t.max.toLocaleString("ja-JP")+"円";
+  return lower.toLocaleString("ja-JP")+"円〜";
+}
+
+function ensureMiscTiersInitialized(){
+  if(!state.miscFee.tiers||!state.miscFee.tiers.length){
+    state.miscFee.tiers=[{max:null,amount:0}];
+  }else{
+    state.miscFee.tiers=normalizeMiscTiers(state.miscFee.tiers);
+  }
+}
+
+function loadState(){
+  try{
+    const raw=localStorage.getItem(STORAGE_KEY);
+    if(!raw)return false;
+    const data=JSON.parse(raw);
+    if(typeof data.goalAmount==="number")state.goalAmount=data.goalAmount;
+    if(data.calendarDisplayMode==="gross"||data.calendarDisplayMode==="net")state.calendarDisplayMode=data.calendarDisplayMode;
+    state.miscFee=migrateMiscFee(data.miscFee);
+    if(typeof data.calendarViewYear==="number")calendarViewYear=data.calendarViewYear;
+    if(typeof data.calendarViewMonth==="number")calendarViewMonth=data.calendarViewMonth;
+    if(Array.isArray(data.courseDurations)&&data.courseDurations.length)state.courseDurations=data.courseDurations;
+    if(data.courseBack&&typeof data.courseBack==="object")state.courseBack=data.courseBack;
+    if(Array.isArray(data.ops)&&data.ops.length)state.ops=data.ops;
+    if(Array.isArray(data.types)&&data.types.length)state.types=data.types;
+    if(Array.isArray(data.customers)){
+      state.customers=data.customers.map(c=>{const m=migrateCustomer(c);if(!m.id)m.id=customerIdSeq++;return m});
+      customerIdSeq=state.customers.reduce((max,c)=>Math.max(max,c.id||0),0)+1;
+    }
+    if(data.reservationsByDate&&typeof data.reservationsByDate==="object"){
+      state.reservationsByDate=data.reservationsByDate;
+      for(const dateId of Object.keys(state.reservationsByDate)){
+        for(const r of state.reservationsByDate[dateId])migrateReservation(r);
+      }
+    }
+    if(typeof data.selectedScheduleDateId==="string")state.selectedScheduleDateId=data.selectedScheduleDateId;
+    prunePastReservations();updateReservationIdSeq();
+    const today=getTodayDateId();
+    if(data.savedDateId===today){
+      if(typeof data.tip==="number"&&data.tip>=0)state.tip=data.tip;
+    }else if(data.savedDateId){onDayChange()}
+    saveState();return true;
+  }catch(e){return false}
+}
+
+function getCourseBack(duration){
+  const table=state.courseBack;
+  const keys=Object.keys(table).map(Number).sort((a,b)=>a-b);
+  if(duration<=0||!keys.length)return 0;
+  let result=0;
+  for(const k of keys){if(k<=duration)result=table[k];else break}
+  return result;
+}
+
+function opsFromKeys(keys){
+  const seen=new Set();
+  return state.ops.filter(op=>keys.includes(op.key)&&!seen.has(op.key)&&seen.add(op.key)).map(op=>({...op}));
+}
+
+function calcReservationEarnings(r){
+  const course=getCourseBack(r.duration);
+  const ext=r.extensionMin?getCourseBack(r.extensionMin):0;
+  const opTotal=(r.ops||[]).reduce((s,o)=>s+o.price,0);
+  return{course,ext,opTotal,total:course+ext+opTotal,extMin:r.extensionMin||0};
+}
+
+function filterActiveReservations(reservations){return(reservations||[]).filter(r=>!r.cancelled)}
+
+function calcReservationNet(r){return calcReservationEarnings(r).total+(r.tip||0)}
+
+function calcDayNet(reservations,includeDailyTip){
+  const active=filterActiveReservations(reservations);
+  let sum=active.reduce((s,r)=>s+calcReservationNet(r),0);
+  if(includeDailyTip)sum+=state.tip||0;
+  return sum;
+}
+
+function calcDayMiscFee(gross){
+  const cfg=state.miscFee||{mode:"none"};
+  if(cfg.mode==="none"||!cfg.mode)return 0;
+  if(cfg.mode==="fixed")return gross>0?(cfg.fixedAmount||0):0;
+  if(cfg.mode==="tiered"){
+    if(gross<=0)return 0;
+    const tiers=sortMiscTiers(cfg.tiers||[]);
+    for(let i=0;i<tiers.length;i++){
+      const t=tiers[i];
+      const lower=getTierLowerBound(tiers,i);
+      if(t.max==null){
+        if(gross>=lower)return t.amount||0;
+      }else if(gross>=lower&&gross<=t.max){
+        return t.amount||0;
+      }
+    }
+    return 0;
+  }
+  return 0;
+}
+
+function calcDayStats(dateId){
+  const reservations=getReservationsForDate(dateId);
+  const active=filterActiveReservations(reservations);
+  let gross=0,resTips=0,honCount=0;
+  for(const r of active){
+    gross+=calcReservationEarnings(r).total;
+    resTips+=r.tip||0;
+    if(r.type==="本指名")honCount++;
+  }
+  const isToday=dateId===getTodayDateId();
+  const dailyTip=isToday?(state.tip||0):0;
+  const tips=resTips+dailyTip;
+  const miscFee=calcDayMiscFee(gross);
+  const net=gross-miscFee+tips;
+  return{gross,net,tips,miscFee,resTips,dailyTip,reservationCount:active.length,honCount,reservations:active};
+}
+
+function calcMonthStatsForView(){
+  const{year,month}=getCalendarViewParts();
+  const prefix=year+"-"+String(month).padStart(2,"0");
+  let gross=0,net=0,tips=0,count=0;
+  for(const dateId of Object.keys(state.reservationsByDate)){
+    if(!dateId.startsWith(prefix))continue;
+    const s=calcDayStats(dateId);
+    gross+=s.gross;
+    net+=s.net;
+    tips+=s.tips;
+    count+=s.reservationCount;
+  }
+  return{gross,net,tips,count};
+}
+
+function calcMonthNet(){
+  const prefix=getCurrentMonthPrefix();
+  let sum=0;
+  for(const dateId of Object.keys(state.reservationsByDate)){
+    if(!dateId.startsWith(prefix))continue;
+    sum+=calcDayStats(dateId).net;
+  }
+  return sum;
+}
+
+function getCalendarDayDisplayAmount(stats){
+  return state.calendarDisplayMode==="gross"?stats.gross:stats.net;
+}
+
+function getRemainingTodayCount(){
+  const now=getNowMinutes();
+  return filterActiveReservations(getTodayReservations()).filter(r=>(r.timeMin??0)>=now).length;
+}
+
+function getNextReservationWait(){
+  const now=getNowMinutes();
+  const upcoming=filterActiveReservations(getTodayReservations()).filter(r=>(r.timeMin??0)>=now).sort((a,b)=>(a.timeMin??0)-(b.timeMin??0));
+  if(!upcoming.length)return null;
+  const diff=(upcoming[0].timeMin??0)-now;
+  if(diff<=0)return{h:0,m:0};
+  return{h:Math.floor(diff/60),m:diff%60};
+}
+
+function formatTodayDate(){
+  const d=new Date();
+  return d.getFullYear()+"/"+String(d.getMonth()+1).padStart(2,"0")+"/"+String(d.getDate()).padStart(2,"0");
+}
+
+function getReservationCourseMinutes(r){return(r.duration||0)+(r.extensionMin||0)}
+
+function formatCourseDisplay(r){
+  const dur=r.duration||0,ext=r.extensionMin||0;
+  if(ext>0)return dur+"分＋延長"+ext+"分";
+  return dur+"分";
+}
+
+function formatMaxCourseDisplay(minutes){return minutes?minutes+"分":"—"}
+
+function formatMemoPreview(memo){
+  if(!memo)return"";
+  return memo.split(/\r?\n/).map(l=>l.trim()).filter(Boolean).slice(0,2).map(l=>l.replace(/^[・\-]\s*/,"")).join(" / ");
+}
+
+function formatReservationMemoLine(memo){
+  if(!memo)return"";
+  return memo.split(/\r?\n/).map(l=>l.trim()).filter(Boolean)[0]||"";
+}
+
+function getCustomerDisplayName(c){return c?(c.displayName||""):""}
+
+function findCustomerById(id){return state.customers.find(c=>c.id===id)||null}
+
+function toSearchKey(str){return String(str||"").replace(/[\u3041-\u3096]/g,ch=>String.fromCharCode(ch.charCodeAt(0)+0x60)).toLowerCase()}
+
+function searchCustomers(query){
+  const key=toSearchKey(query.trim());
+  let list=state.customers.slice();
+  if(key)list=list.filter(c=>toSearchKey(c.displayName).includes(key)||toSearchKey(c.memo).includes(key));
+  list.sort((a,b)=>(b.lastVisitDate||"").localeCompare(a.lastVisitDate||""));
+  return list;
+}
+
+function parseLastVisitDate(str){
+  if(!str)return 0;
+  const s=String(str).trim();
+  const m=s.match(/(\d{4})[\/\-.年](\d{1,2})[\/\-.月](\d{1,2})/);
+  if(m)return new Date(parseInt(m[1],10),parseInt(m[2],10)-1,parseInt(m[3],10)).getTime();
+  const m2=s.match(/(\d{1,2})月(\d{1,2})日/);
+  if(m2){
+    const now=new Date();
+    return new Date(now.getFullYear(),parseInt(m2[1],10)-1,parseInt(m2[2],10)).getTime();
+  }
+  return 0;
+}
+
+function sortCustomersForPick(customers){
+  return customers.slice().sort((a,b)=>{
+    const honDiff=(b.honCount||0)-(a.honCount||0);
+    if(honDiff)return honDiff;
+    const dateDiff=parseLastVisitDate(b.lastVisitDate)-parseLastVisitDate(a.lastVisitDate);
+    if(dateDiff)return dateDiff;
+    return(b.totalTips||0)-(a.totalTips||0);
+  });
+}
+
+function formatCustomerLastVisitShort(str){
+  if(!str)return "—";
+  const s=String(str).trim();
+  const m=s.match(/(\d{4})[\/\-.年](\d{1,2})[\/\-.月](\d{1,2})/);
+  if(m)return parseInt(m[2],10)+"月"+parseInt(m[3],10)+"日";
+  const m2=s.match(/(\d{1,2})月(\d{1,2})日/);
+  if(m2)return parseInt(m2[1],10)+"月"+parseInt(m2[2],10)+"日";
+  return s;
+}
+
+function getCustomerMemoFirstLine(memo){
+  if(!memo)return "";
+  return memo.split(/\r?\n/).map(l=>l.trim()).filter(Boolean)[0]||"";
+}
+
+function buildCustomerPickCardHtml(c,selectedId){
+  const selected=selectedId===c.id?" selected":"";
+  const memoLine=getCustomerMemoFirstLine(c.memo);
+  const lastCourse=c.lastCourse||"—";
+  const lastVisit=formatCustomerLastVisitShort(c.lastVisitDate);
+  const maxCourse=c.maxCourse?(c.maxCourse+"分"):"—";
+  return'<button type="button" class="customer-search-item customer-pick-item'+selected+'" data-cid="'+c.id+'">'+
+    '<div class="customer-search-item-name">'+escAttr(getCustomerDisplayName(c))+'</div>'+
+    '<div class="customer-search-item-sub">本指名 '+(c.honCount||0)+'回 / 前回 '+escAttr(lastCourse)+' / 最終 '+escAttr(lastVisit)+'</div>'+
+    '<div class="customer-search-item-sub">最長 '+escAttr(maxCourse)+' / チップ '+fmt(c.totalTips||0)+'</div>'+
+    (memoLine?'<div class="customer-search-item-memo">メモ：'+escAttr(memoLine)+'</div>':"")+
+    '</button>';
+}
+
+function createCustomer(displayName,memo){
+  const name=(displayName||"").trim();
+  if(!name)return null;
+  const customer={id:customerIdSeq++,displayName:name,honCount:0,lastVisitDate:"",totalTips:0,maxCourse:0,lastCourse:"",memo:(memo||"").trim()};
+  state.customers.push(customer);saveState();return customer;
+}
+
+function createCustomerManual(data){
+  const name=(data.displayName||"").trim();
+  if(!name)return null;
+  const customer={
+    id:customerIdSeq++,
+    displayName:name,
+    honCount:parseInt(data.honCount,10)||0,
+    lastVisitDate:(data.lastVisitDate||"").trim(),
+    lastCourse:(data.lastCourse||"").trim(),
+    maxCourse:parseInt(data.maxCourse,10)||0,
+    totalTips:parseInt(data.totalTips,10)||0,
+    memo:(data.memo||"").trim()
+  };
+  state.customers.push(customer);
+  saveState();
+  return customer;
+}
+
+function readCustomerForm(prefix){
+  return{
+    displayName:document.getElementById(prefix+"-display").value,
+    honCount:document.getElementById(prefix+"-hon-count").value,
+    lastVisitDate:document.getElementById(prefix+"-last-visit").value,
+    lastCourse:document.getElementById(prefix+"-last-course").value,
+    maxCourse:document.getElementById(prefix+"-max-course").value,
+    totalTips:document.getElementById(prefix+"-total-tips").value,
+    memo:document.getElementById(prefix+"-memo").value
+  };
+}
+
+function clearCustomerAddForm(){
+  document.getElementById("add-customer-display").value="";
+  document.getElementById("add-customer-hon-count").value="0";
+  document.getElementById("add-customer-last-visit").value="";
+  document.getElementById("add-customer-last-course").value="";
+  document.getElementById("add-customer-max-course").value="0";
+  document.getElementById("add-customer-total-tips").value="0";
+  document.getElementById("add-customer-memo").value="";
+}
+
+function updateCustomerStatsFromReservation(customer,r){
+  customer.lastVisitDate=formatTodayDate();
+  customer.totalTips=(customer.totalTips||0)+(r.tip||0);
+  customer.lastCourse=formatCourseDisplay(r);
+  const courseMin=getReservationCourseMinutes(r);
+  if(courseMin>(customer.maxCourse||0))customer.maxCourse=courseMin;
+  if(isHonShimeiType(r.type))customer.honCount=(customer.honCount||0)+1;
+}
+
+function getReservationCustomer(r){
+  if(r.customerLinked&&r.linkedCustomerId)return findCustomerById(r.linkedCustomerId);
+  return null;
+}
+
+function applyReservationTipToCustomer(r,oldTip,newTip){
+  const delta=(newTip||0)-(oldTip||0);
+  if(!delta||!r.customerLinked||!r.linkedCustomerId)return;
+  const c=findCustomerById(r.linkedCustomerId);
+  if(!c)return;
+  c.totalTips=(c.totalTips||0)+delta;saveState();
+}
+
+function linkReservationToCustomer(r,customerId,displayName,memo){
+  if(!isCustomerRegisterType(r.type))return false;
+  let customer;
+  if(customerId){customer=findCustomerById(customerId);if(!customer)return false}
+  else{customer=createCustomer(displayName,memo);if(!customer)return false}
+  r.customerLinked=true;r.linkedCustomerId=customer.id;
+  r.guestDisplayName=displayName||customer.displayName;
+  r.customerName=(displayName||customer.displayName).replace(/様$/,"");
+  if(!r.customerStatsApplied){updateCustomerStatsFromReservation(customer,r);r.customerStatsApplied=true}
+  saveState();return true;
+}
+
+function saveReservationGuestName(r,name){
+  const n=(name||"").trim();
+  r.guestDisplayName=n;
+  if(isCustomerRegisterType(r.type))r.customerName=n.replace(/様$/,"");
+  saveState();
+}
+
+function sortReservationsForDate(dateId){
+  getReservationsForDate(dateId).sort((a,b)=>(a.timeMin??0)-(b.timeMin??0));
+}
+
+function deleteReservationById(resId){
+  const dateId=findReservationDateId(resId);
+  if(!dateId)return;
+  state.reservationsByDate[dateId]=(state.reservationsByDate[dateId]||[]).filter(r=>r.id!==resId);
+  delete reservationTabs[resId];saveState();
+}
+
+function escAttr(s){return String(s||"").replace(/&/g,"&amp;").replace(/"/g,"&quot;").replace(/</g,"&lt;")}
+
+function renderReservationNameHtml(r){
+  if(isCustomerRegisterType(r.type)){
+    if(r.customerLinked&&r.linkedCustomerId){
+      const c=getReservationCustomer(r);
+      return"顧客："+escAttr(r.guestDisplayName||getCustomerDisplayName(c));
+    }
+    const provisional=r.customerName||r.guestDisplayName;
+    if(provisional)return'<span style="color:var(--text-muted)">仮名：'+escAttr(provisional)+'様</span>';
+    return'<span style="font-size:12px;color:var(--text-muted)">名前未入力</span>';
+  }
+  const name=r.guestDisplayName||r.customerName;
+  return name?'<strong>'+escAttr(name)+'様</strong>':"";
+}
+
+function renderReservationNameInline(r){
+  if(isCustomerRegisterType(r.type)){
+    if(r.customerLinked&&r.linkedCustomerId){
+      const c=getReservationCustomer(r);
+      return"顧客："+(r.guestDisplayName||getCustomerDisplayName(c));
+    }
+    const provisional=r.customerName||r.guestDisplayName;
+    if(provisional)return"仮名："+provisional+"様";
+    return"";
+  }
+  const name=r.guestDisplayName||r.customerName;
+  return name?name+"様":"";
+}
+
+function renderReservationActionButtons(r){
+  return'<div class="reservation-actions"><button type="button" class="btn btn-sm btn-outline reservation-name-btn" data-res-id="'+r.id+'">名前を編集</button><button type="button" class="btn btn-sm btn-outline reservation-memo-btn" data-res-id="'+r.id+'">メモ</button><button type="button" class="btn btn-sm btn-outline reservation-edit-btn" data-res-id="'+r.id+'">予約を編集</button></div>';
+}
+
+function populateTypeSelect(sel,selected){
+  sel.innerHTML=state.types.map(t=>'<option value="'+escAttr(t)+'">'+escAttr(t)+'</option>').join("");
+  if(selected&&state.types.includes(selected))sel.value=selected;
+  else if(state.types.length)sel.value=state.types[0];
+}
+
+function populateDurationSelect(sel,selected){
+  sel.innerHTML=state.courseDurations.map(d=>'<option value="'+d+'">'+d+'分</option>').join("");
+  if(selected)sel.value=String(selected);
+}
+
+function populateTimeSelect(sel,selected){
+  if(!sel.options.length)TIME_OPTIONS.forEach(o=>sel.add(new Option(o.label,o.value)));
+  sel.value=selected||"18:00";
+}
+
+function renderOpCheckboxes(containerId,prefix){
+  const el=document.getElementById(containerId);
+  if(!el||el.dataset.ready)return;
+  el.innerHTML=state.ops.map(op=>'<label class="op-check-item"><input type="checkbox" class="'+prefix+'-op-check" value="'+escAttr(op.key)+'">'+escAttr(op.key)+'</label>').join("");
+  el.dataset.ready="1";
+}
+
+function refreshOpCheckboxes(){
+  ["manual-op-list","edit-res-op-list"].forEach(id=>{
+    const el=document.getElementById(id);
+    if(el){delete el.dataset.ready;el.innerHTML=""}
+  });
+  renderOpCheckboxes("manual-op-list","manual");
+  renderOpCheckboxes("edit-res-op-list","edit-res");
+}
+
+function initManualReservationForm(){
+  populateTimeSelect(document.getElementById("manual-time"),"18:00");
+  populateDurationSelect(document.getElementById("manual-duration"),60);
+  populateTypeSelect(document.getElementById("manual-type"));
+  renderOpCheckboxes("manual-op-list","manual");
+  updateManualFormVisibility();
+}
+
+function updateManualFormVisibility(){
+  const type=document.getElementById("manual-type")?.value;
+  const wrap=document.getElementById("manual-customer-wrap");
+  if(wrap)wrap.style.display=isCustomerRegisterType(type)?"block":"none";
+  if(!isCustomerRegisterType(type)){
+    manualSelectedCustomerId=null;
+    const s=document.getElementById("manual-customer-search");
+    if(s)s.value="";
+    renderManualCustomerSearch();
+  }
+}
+
+function renderManualCustomerSearch(){
+  const input=document.getElementById("manual-customer-search");
+  const resultsEl=document.getElementById("manual-customer-results");
+  const selectedEl=document.getElementById("manual-customer-selected");
+  const btnNew=document.getElementById("btn-show-new-customer");
+  if(!input||!resultsEl)return;
+  const query=input.value.trim();
+  if(manualSelectedCustomerId){
+    const c=findCustomerById(manualSelectedCustomerId);
+    if(c){selectedEl.style.display="block";selectedEl.textContent="選択中: "+getCustomerDisplayName(c)}
+  }else{selectedEl.style.display="none";selectedEl.textContent=""}
+  if(!query){resultsEl.innerHTML="";if(btnNew)btnNew.style.display="none";return}
+  const results=searchCustomers(query);
+  resultsEl.innerHTML=results.map(c=>'<button type="button" class="customer-search-item'+(manualSelectedCustomerId===c.id?" selected":"")+'" data-id="'+c.id+'"><div class="customer-search-item-name">'+escAttr(getCustomerDisplayName(c))+'</div></button>').join("");
+  resultsEl.querySelectorAll(".customer-search-item").forEach(btn=>{
+    btn.addEventListener("click",()=>{manualSelectedCustomerId=parseInt(btn.dataset.id,10);renderManualCustomerSearch()});
+  });
+  if(btnNew){btnNew.style.display="block";btnNew.textContent='新しい「'+query+'」として登録'}
+  document.getElementById("manual-new-customer-panel").style.display="none";
+  document.getElementById("manual-new-display-name").value=query;
+}
+
+function createManualReservation(timeClock,type,duration,ops,guestName,tip,memo){
+  return{
+    id:reservationIdSeq++,timeStr:clockToTimeStr(timeClock),timeMin:parseClockInput(timeClock),
+    type,duration,extensionMin:0,guestDisplayName:guestName||"",customerName:isCustomerRegisterType(type)?(guestName||"").replace(/様$/,""):"",
+    customerLinked:false,linkedCustomerId:null,customerStatsApplied:false,ops,tip:tip||0,memo:memo||"",cancelled:false
+  };
+}
+
+function addManualReservation(){
+  const timeClock=document.getElementById("manual-time").value;
+  const type=document.getElementById("manual-type").value;
+  const duration=parseInt(document.getElementById("manual-duration").value,10);
+  const opKeys=[];document.querySelectorAll("#manual-op-list input:checked").forEach(el=>opKeys.push(el.value));
+  const ops=opsFromKeys(opKeys);
+  const tip=parseInt(document.getElementById("manual-tip").value,10)||0;
+  const guestName=document.getElementById("manual-guest-name").value.trim();
+  const memo=document.getElementById("manual-memo").value;
+  if(isCustomerRegisterType(type)&&!manualSelectedCustomerId&&!guestName)return;
+  const reservation=createManualReservation(timeClock,type,duration,ops,guestName,tip,memo);
+  const dateId=getSelectedScheduleDateId();
+  getReservationsForDate(dateId).push(reservation);
+  sortReservationsForDate(dateId);
+  if(isCustomerRegisterType(type)){
+    if(manualSelectedCustomerId){
+      const c=findCustomerById(manualSelectedCustomerId);
+      if(c)linkReservationToCustomer(reservation,c.id,c.displayName);
+    }else if(!isHonShimeiType(type)&&guestName){
+      linkReservationToCustomer(reservation,null,guestName);
+    }
+  }
+  manualSelectedCustomerId=null;
+  document.getElementById("manual-guest-name").value="";
+  document.getElementById("manual-memo").value="";
+  document.getElementById("manual-tip").value="0";
+  document.getElementById("manual-customer-search").value="";
+  document.querySelectorAll("#manual-op-list input").forEach(el=>{el.checked=false});
+  saveState();renderAll();
+}
+
+function initReservationEditFormControls(){
+  populateTimeSelect(document.getElementById("edit-res-time"));
+  populateDurationSelect(document.getElementById("edit-res-duration"));
+  populateTypeSelect(document.getElementById("edit-res-type"));
+  renderOpCheckboxes("edit-res-op-list","edit-res");
+}
+
+function openReservationEditModal(resId){
+  const r=findReservationById(resId);if(!r)return;
+  initReservationEditFormControls();editingReservationId=resId;
+  document.getElementById("edit-res-time").value=clockFromReservation(r);
+  document.getElementById("edit-res-type").value=r.type;
+  document.getElementById("edit-res-duration").value=String(r.duration);
+  document.getElementById("edit-res-guest-name").value=r.guestDisplayName||r.customerName||"";
+  document.querySelectorAll(".edit-res-op-check").forEach(el=>{el.checked=(r.ops||[]).some(o=>o.key===el.value)});
+  document.getElementById("edit-res-tip").value=r.tip||0;
+  document.getElementById("edit-res-memo").value=r.memo||"";
+  document.getElementById("btn-cancel-reservation-edit").textContent=r.cancelled?"キャンセル解除":"キャンセル扱いにする";
+  document.getElementById("reservation-edit-modal").classList.add("show");
+}
+
+function saveReservationEdit(){
+  const r=findReservationById(editingReservationId);if(!r)return;
+  const oldTip=r.tip||0;
+  const timeClock=document.getElementById("edit-res-time").value;
+  r.timeMin=parseClockInput(timeClock);r.timeStr=clockToTimeStr(timeClock);
+  r.type=document.getElementById("edit-res-type").value;
+  r.duration=parseInt(document.getElementById("edit-res-duration").value,10);
+  const guestName=document.getElementById("edit-res-guest-name").value.trim();
+  r.guestDisplayName=guestName;
+  if(isCustomerRegisterType(r.type)&&!r.customerLinked){
+    if(guestName&&!isHonShimeiType(r.type))linkReservationToCustomer(r,null,guestName);
+    else r.customerName=guestName.replace(/様$/,"");
+  }
+  const opKeys=[];document.querySelectorAll(".edit-res-op-check:checked").forEach(el=>opKeys.push(el.value));
+  r.ops=opsFromKeys(opKeys);
+  r.tip=parseInt(document.getElementById("edit-res-tip").value,10)||0;
+  r.memo=document.getElementById("edit-res-memo").value;
+  if(r.customerLinked)applyReservationTipToCustomer(r,oldTip,r.tip);
+  const dateId=findReservationDateId(r.id);if(dateId)sortReservationsForDate(dateId);
+  editingReservationId=null;
+  document.getElementById("reservation-edit-modal").classList.remove("show");
+  saveState();renderAll();
+}
+
+function toggleReservationCancelled(resId){
+  const r=findReservationById(resId);if(!r)return;
+  r.cancelled=!r.cancelled;saveState();renderAll();
+}
+
+function openReservationDeleteConfirm(resId){pendingDeleteReservationId=resId;document.getElementById("reservation-delete-modal").classList.add("show")}
+
+function confirmDeleteReservation(){
+  if(!pendingDeleteReservationId)return;
+  deleteReservationById(pendingDeleteReservationId);
+  pendingDeleteReservationId=null;editingReservationId=null;
+  document.getElementById("reservation-delete-modal").classList.remove("show");
+  document.getElementById("reservation-edit-modal").classList.remove("show");
+  renderAll();
+}
+
+function renderNameEditModalResults(query){
+  const el=document.getElementById("name-edit-results");if(!el)return;
+  const list=sortCustomersForPick(searchCustomers(query));
+  el.innerHTML=list.map(c=>buildCustomerPickCardHtml(c,nameEditSelectedCustomerId)).join("");
+  el.querySelectorAll(".customer-pick-item").forEach(btn=>{
+    btn.addEventListener("click",()=>{
+      nameEditSelectedCustomerId=parseInt(btn.dataset.cid,10);nameEditNewCustomerMode=false;
+      document.getElementById("name-edit-new-panel").style.display="none";
+      renderNameEditModalResults(document.getElementById("name-edit-search").value);
+    });
+  });
+}
+
+function openReservationNameEditModal(resId){
+  const r=findReservationById(resId);if(!r)return;
+  editingNameReservationId=resId;nameEditSelectedCustomerId=null;nameEditNewCustomerMode=false;
+  const honWrap=document.getElementById("name-edit-hon-wrap"),displayWrap=document.getElementById("name-edit-display-wrap");
+  if(isCustomerRegisterType(r.type)){
+    honWrap.style.display="block";displayWrap.style.display="none";
+    document.getElementById("name-edit-new-panel").style.display="none";
+    const query=r.guestDisplayName||r.customerName||"";
+    document.getElementById("name-edit-search").value=query;
+    document.getElementById("name-edit-new-display").value=query;
+    document.getElementById("name-edit-new-memo").value="";
+    if(r.customerLinked&&r.linkedCustomerId)nameEditSelectedCustomerId=r.linkedCustomerId;
+    renderNameEditModalResults(query);
+  }else{
+    honWrap.style.display="none";displayWrap.style.display="block";
+    document.getElementById("name-edit-display-only").value=r.guestDisplayName||r.customerName||"";
+  }
+  document.getElementById("reservation-name-edit-modal").classList.add("show");
+}
+
+function closeReservationNameEditModal(){
+  editingNameReservationId=null;nameEditSelectedCustomerId=null;nameEditNewCustomerMode=false;
+  document.getElementById("reservation-name-edit-modal").classList.remove("show");
+}
+
+function saveReservationNameEdit(){
+  const r=findReservationById(editingNameReservationId);if(!r)return;
+  if(!isCustomerRegisterType(r.type)){
+    saveReservationGuestName(r,document.getElementById("name-edit-display-only").value.trim());
+    closeReservationNameEditModal();renderAll();return;
+  }
+  const query=document.getElementById("name-edit-search").value.trim();
+  if(nameEditNewCustomerMode){
+    const display=document.getElementById("name-edit-new-display").value.trim();
+    const memo=document.getElementById("name-edit-new-memo").value.trim();
+    if(!display)return;
+    linkReservationToCustomer(r,null,display,memo);
+    closeReservationNameEditModal();renderAll();return;
+  }
+  if(nameEditSelectedCustomerId){
+    const c=findCustomerById(nameEditSelectedCustomerId);
+    if(c){
+      if(r.customerLinked&&r.linkedCustomerId===c.id){
+        r.guestDisplayName=query||c.displayName;
+        r.customerName=(query||c.displayName).replace(/様$/,"");
+        if(!r.customerStatsApplied){updateCustomerStatsFromReservation(c,r);r.customerStatsApplied=true}
+        saveState();
+      }else{
+        r.customerStatsApplied=false;
+        linkReservationToCustomer(r,c.id,query||c.displayName);
+      }
+      closeReservationNameEditModal();renderAll();return;
+    }
+  }
+  if(isHonShimeiType(r.type)){
+    saveReservationGuestName(r,query);
+  }else if(query){
+    linkReservationToCustomer(r,null,query);
+  }else{
+    r.guestDisplayName="";r.customerName="";saveState();
+  }
+  closeReservationNameEditModal();renderAll();
+}
+
+function openReservationMemoModal(resId){
+  const r=findReservationById(resId);if(!r)return;
+  editingMemoReservationId=resId;
+  document.getElementById("res-memo-edit").value=r.memo||"";
+  const c=getReservationCustomer(r),wrap=document.getElementById("res-customer-memo-wrap");
+  if(r.customerLinked&&c){wrap.style.display="block";document.getElementById("res-customer-memo-edit").value=c.memo||""}
+  else{wrap.style.display="none";document.getElementById("res-customer-memo-edit").value=""}
+  document.getElementById("reservation-memo-modal").classList.add("show");
+}
+
+function saveReservationMemoEdit(){
+  const r=findReservationById(editingMemoReservationId);if(!r)return;
+  r.memo=document.getElementById("res-memo-edit").value;
+  const c=getReservationCustomer(r);
+  if(r.customerLinked&&c)c.memo=document.getElementById("res-customer-memo-edit").value;
+  editingMemoReservationId=null;
+  document.getElementById("reservation-memo-modal").classList.remove("show");
+  saveState();renderAll();
+}
+
+function buildReservationCardHtml(r){
+  const e=r.cancelled?{total:0,course:0,ext:0,extMin:0}:calcReservationEarnings(r);
+  const opsHtml=(r.ops||[]).length?'<div class="reservation-ops">'+r.ops.map(o=>'<span class="op-tag">'+escAttr(o.key)+' '+fmt(o.price)+'</span>').join("")+'</div>':"";
+  const extNote=r.extensionMin>0?' <span style="color:var(--accent)">(+延長'+r.extensionMin+'分)</span>':"";
+  const tab=reservationTabs[r.id]||"extend";
+  const tipHtml=(r.tip||0)>0?'<div class="tip-saved">チップ +'+((r.tip||0).toLocaleString("ja-JP"))+'円</div>':"";
+  const customerHtml=renderReservationNameHtml(r);
+  const memoLine=formatReservationMemoLine(r.memo);
+  const cancelBadge=r.cancelled?'<span class="reservation-cancel-badge">キャンセル</span>':"";
+  return'<div class="reservation-card'+(r.cancelled?" cancelled":"")+'" data-id="'+r.id+'"><div class="reservation-header"><div class="reservation-time">'+fmtReservationTimeDisplay(r.timeStr)+cancelBadge+'</div><span class="reservation-type">'+escAttr(r.type)+'</span></div><div class="reservation-detail"><strong>'+r.duration+'分</strong>'+extNote+'<br>'+(customerHtml?customerHtml+"<br>":"")+(memoLine?'<div style="font-size:12px;color:var(--text-muted);margin:6px 0">メモ: '+escAttr(memoLine)+'</div>':"")+renderReservationActionButtons(r)+(r.cancelled?'<button type="button" class="btn btn-sm btn-outline reservation-uncancel-btn" data-res-id="'+r.id+'" style="margin-top:6px;width:auto">キャンセル解除</button>':"")+'<br>コース '+r.duration+'分 '+(r.cancelled?"—":fmt(e.course))+(e.ext>0?" + 延長（"+e.extMin+"分）"+fmt(e.ext):"")+'</div>'+opsHtml+'<div class="reservation-earnings"><span>売上</span><span>'+(r.cancelled?"—":fmt(e.total))+'</span></div>'+tipHtml+'<div class="card-tabs"><button class="btn btn-sm btn-outline card-tab'+(tab==="extend"?" active":"")+'" data-id="'+r.id+'" data-tab="extend">延長</button></div><div class="extend-panel" style="display:'+(tab==="extend"?"block":"none")+'"><div class="extend-btns"><button class="btn btn-sm btn-outline extend-btn" data-id="'+r.id+'" data-min="30">延長30分</button><button class="btn btn-sm btn-outline extend-btn" data-id="'+r.id+'" data-min="60">延長60分</button><button class="btn btn-sm btn-outline extend-btn" data-id="'+r.id+'" data-min="90">延長90分</button></div></div></div>';
+}
+
+function bindReservationCardEvents(container){
+  if(!container)return;
+  container.querySelectorAll(".card-tab").forEach(btn=>{
+    btn.addEventListener("click",()=>{reservationTabs[parseInt(btn.dataset.id,10)]=btn.dataset.tab;renderAll()});
+  });
+  container.querySelectorAll(".extend-btn").forEach(btn=>{
+    btn.addEventListener("click",()=>{
+      const r=findReservationById(parseInt(btn.dataset.id,10));
+      if(r&&!r.cancelled){r.extensionMin+=parseInt(btn.dataset.min,10);saveState();renderAll()}
+    });
+  });
+}
+
+function renderReservationCardsInto(container,reservations){
+  if(!container)return;
+  if(!reservations.length){
+    container.innerHTML='<div class="empty-state"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="4" width="18" height="18" rx="2"/></svg><p>予約がありません</p></div>';
+    return;
+  }
+  container.innerHTML=reservations.map(r=>buildReservationCardHtml(r)).join("");
+  bindReservationCardEvents(container);
+}
+
+function renderHome(){
+  const todayId=getTodayDateId();
+  const todayStats=calcDayStats(todayId);
+  const todayRes=getReservationsForDate(todayId);
+  const monthNet=calcMonthNet();
+  const remaining=getRemainingTodayCount();
+  const wait=getNextReservationWait();
+  document.getElementById("home-today-gross").textContent=fmt(todayStats.gross);
+  document.getElementById("home-today-misc").textContent=fmtMiscFee(todayStats.miscFee);
+  document.getElementById("home-today-tips").textContent=fmtTipPlus(todayStats.tips);
+  document.getElementById("home-today-net").textContent=fmt(todayStats.net);
+  document.getElementById("home-today-count").textContent=todayStats.reservationCount;
+  document.getElementById("home-remaining-count").textContent=remaining;
+  document.getElementById("home-next-wait").textContent=wait?(wait.h?wait.h+"時間"+wait.m+"分":wait.m+"分"):"—";
+  const goalRem=state.goalAmount>0?Math.max(0,state.goalAmount-monthNet):null;
+  const goalPct=state.goalAmount>0?Math.min(100,Math.round(monthNet/state.goalAmount*100)):0;
+  document.getElementById("home-goal-current").textContent=fmt(monthNet);
+  document.getElementById("home-goal-target").textContent=state.goalAmount>0?fmt(state.goalAmount):"—";
+  document.getElementById("home-goal-remaining").textContent=goalRem!=null?fmt(goalRem):"—";
+  document.getElementById("home-goal-progress-fill").style.width=(state.goalAmount>0?goalPct:0)+"%";
+  document.getElementById("home-goal-progress-pct").textContent=state.goalAmount>0?goalPct+"%":"—";
+  const listEl=document.getElementById("home-schedule-list");
+  if(!todayRes.length){listEl.innerHTML='<div class="empty-state">予約タブで予約を追加してください</div>';return}
+  listEl.innerHTML=todayRes.map(r=>{
+    const net=r.cancelled?0:calcReservationNet(r);
+    const customerSub=renderReservationNameInline(r);
+    const memoLine=formatReservationMemoLine(r.memo);
+    return'<div class="schedule-item'+(r.cancelled?" cancelled":"")+'"><div class="schedule-time">'+fmtReservationTimeDisplay(r.timeStr)+'</div><div class="schedule-info"><strong>'+escAttr(r.type)+'</strong>'+(r.cancelled?' <span class="reservation-cancel-badge">キャンセル</span>':"")+' '+r.duration+'分<div class="sub">'+(customerSub?customerSub+" · ":"")+(memoLine?memoLine+" · ":"")+(r.cancelled?"—":fmt(net))+'</div></div></div>';
+  }).join("");
+}
+
+function renderCalendar(){
+  const{year,month}=getCalendarViewParts();
+  document.getElementById("calendar-month-label").textContent=formatMonthLabel(year,month);
+  const grid=document.getElementById("calendar-grid");
+  const firstDay=new Date(year,month-1,1);
+  const startWeekday=firstDay.getDay();
+  const daysInMonth=new Date(year,month,0).getDate();
+  const prevMonthDays=new Date(year,month-1,0).getDate();
+  const todayId=getTodayDateId();
+  let html="";
+  for(let i=0;i<startWeekday;i++){
+    const day=prevMonthDays-startWeekday+i+1;
+    const pm=month===1?12:month-1;
+    const py=month===1?year-1:year;
+    html+=renderCalendarDayCell(formatDateId(new Date(py,pm-1,day)),day,true);
+  }
+  for(let day=1;day<=daysInMonth;day++){
+    html+=renderCalendarDayCell(year+"-"+String(month).padStart(2,"0")+"-"+String(day).padStart(2,"0"),day,false);
+  }
+  const totalCells=startWeekday+daysInMonth;
+  const trailing=(7-totalCells%7)%7;
+  for(let i=1;i<=trailing;i++){
+    const nm=month===12?1:month+1;
+    const ny=month===12?year+1:year;
+    html+=renderCalendarDayCell(formatDateId(new Date(ny,nm-1,i)),i,true);
+  }
+  grid.innerHTML=html;
+  grid.querySelectorAll(".calendar-day[data-date-id]").forEach(btn=>{
+    btn.addEventListener("click",()=>openCalendarDayModal(btn.dataset.dateId));
+  });
+  const ms=calcMonthStatsForView();
+  const now=new Date();
+  const isCurrentMonth=year===now.getFullYear()&&month===now.getMonth()+1;
+  document.getElementById("calendar-month-summary-title").textContent=isCurrentMonth?"今月":formatMonthLabel(year,month);
+  document.getElementById("calendar-month-summary").innerHTML=
+    '<div class="card-row"><span class="card-row-label">売上</span><span class="card-row-value">'+fmt(ms.gross)+'</span></div>'+
+    '<div class="card-row"><span class="card-row-label">手取り</span><span class="card-row-value highlight">'+fmt(ms.net)+'</span></div>'+
+    '<div class="card-row"><span class="card-row-label">チップ</span><span class="card-row-value">'+fmt(ms.tips)+'</span></div>'+
+    '<div class="card-row"><span class="card-row-label">予約件数</span><span class="card-row-value">'+ms.count+'件</span></div>';
+}
+
+function renderCalendarDayCell(dateId,dayNum,isOther){
+  const stats=calcDayStats(dateId);
+  const todayId=getTodayDateId();
+  const hasData=stats.reservationCount>0;
+  const amt=hasData?fmtCalendarDayAmount(getCalendarDayDisplayAmount(stats)):"";
+  const countLine=hasData?stats.reservationCount+"件":"";
+  return'<button type="button" class="calendar-day'+(isOther?" other-month":"")+(dateId===todayId?" today":"")+(hasData?" has-data":"")+'" data-date-id="'+dateId+'">'+
+    '<span class="calendar-day-num">'+dayNum+'</span>'+
+    (amt?'<span class="calendar-day-amt">'+amt+'</span>':"")+
+    (countLine?'<span class="calendar-day-count">'+countLine+'</span>':"")+
+    '</button>';
+}
+
+function openCalendarDayModal(dateId){
+  const modal=document.getElementById("calendar-day-modal");
+  modal.dataset.openDateId=dateId;
+  const stats=calcDayStats(dateId);
+  document.getElementById("calendar-day-modal-title").textContent=formatDateLabel(dateId);
+  document.getElementById("calendar-day-gross").textContent=fmt(stats.gross);
+  document.getElementById("calendar-day-misc").textContent=fmtMiscFee(stats.miscFee);
+  document.getElementById("calendar-day-tips").textContent=fmtTipPlus(stats.tips);
+  document.getElementById("calendar-day-net").textContent=fmt(stats.net);
+  document.getElementById("calendar-day-count").textContent=stats.reservationCount+"件";
+  document.getElementById("calendar-day-hon").textContent=stats.honCount+"本";
+  const list=getReservationsForDate(dateId).slice().sort((a,b)=>(a.timeMin??0)-(b.timeMin??0));
+  renderReservationCardsInto(document.getElementById("calendar-day-reservation-list"),list);
+  document.getElementById("calendar-day-modal").classList.add("show");
+}
+
+function renderScheduleDateTabs(){
+  const el=document.getElementById("schedule-date-tabs");if(!el)return;
+  const selected=getSelectedScheduleDateId();
+  el.innerHTML=getAllScheduleDateIds().map(id=>'<button type="button" class="btn btn-sm btn-outline schedule-date-tab'+(id===selected?" active":"")+'" data-date-id="'+id+'">'+formatDateTabLabel(id)+'</button>').join("");
+  el.querySelectorAll(".schedule-date-tab").forEach(btn=>{
+    btn.addEventListener("click",()=>{setSelectedScheduleDateId(btn.dataset.dateId);renderAll()});
+  });
+  const picker=document.getElementById("schedule-date-picker");
+  if(picker){
+    picker.value=selected;
+    if(!picker.dataset.ready){
+      picker.dataset.ready="1";
+      picker.addEventListener("change",()=>{if(picker.value){setSelectedScheduleDateId(picker.value);renderAll()}});
+    }
+  }
+}
+
+function renderScheduleDayStats(){
+  const el=document.getElementById("schedule-day-stats");if(!el)return;
+  const dateId=getSelectedScheduleDateId();
+  const stats=calcDayStats(dateId);
+  el.style.display="block";
+  el.innerHTML='<div class="card-title">'+formatDateTabLabel(dateId)+'の予定（'+stats.reservationCount+'件）</div>'+
+    '<div class="card-row"><span class="card-row-label">売上</span><span class="card-row-value">'+fmt(stats.gross)+'</span></div>'+
+    '<div class="card-row"><span class="card-row-label">雑費</span><span class="card-row-value">'+fmtMiscFee(stats.miscFee)+'</span></div>'+
+    '<div class="card-row"><span class="card-row-label">チップ</span><span class="card-row-value">'+fmtTipPlus(stats.tips)+'</span></div>'+
+    '<div class="card-row"><span class="card-row-label">手取り</span><span class="card-row-value highlight">'+fmt(stats.net)+'</span></div>';
+}
+
+function renderReservations(){
+  renderScheduleDateTabs();renderScheduleDayStats();
+  const reservations=getActiveReservations();
+  const el=document.getElementById("reservation-list");
+  if(!reservations.length){
+    el.innerHTML='<div class="empty-state"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="4" width="18" height="18" rx="2"/></svg><p>予約を追加してください</p></div>';
+    return;
+  }
+  renderReservationCardsInto(el,reservations);
+}
+
+function renderCustomers(){
+  const el=document.getElementById("customer-list");
+  const query=document.getElementById("customer-search")?.value||"";
+  const list=searchCustomers(query);
+  if(!state.customers.length){
+    el.innerHTML='<div class="empty-state"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg><p>まだ顧客メモがありません<br>「顧客を追加」から登録できます</p></div>';
+    return;
+  }
+  if(!list.length){el.innerHTML='<div class="empty-state"><p>「'+escAttr(query)+'」に一致する顧客がいません</p></div>';return}
+  el.innerHTML=list.map(c=>{
+    const memoPreview=formatMemoPreview(c.memo);
+    return'<div class="customer-card" data-id="'+c.id+'"><div class="customer-name">'+escAttr(getCustomerDisplayName(c))+'</div><div class="customer-meta"><span>本指名：'+(c.honCount||0)+'回</span><span>前回：'+(c.lastVisitDate||"—")+'</span><span>前回コース：'+(c.lastCourse||"—")+'</span><span>最長コース：'+formatMaxCourseDisplay(c.maxCourse)+'</span><span>総チップ：'+fmt(c.totalTips||0)+'</span>'+(memoPreview?'<span>メモ：'+escAttr(memoPreview)+'</span>':"")+'</div><div class="customer-card-actions"><button type="button" class="btn btn-sm btn-outline btn-edit-customer" data-id="'+c.id+'">編集</button><button type="button" class="btn btn-sm btn-outline btn-danger btn-delete-customer" data-id="'+c.id+'">削除</button></div></div>';
+  }).join("");
+  el.querySelectorAll(".btn-edit-customer").forEach(btn=>btn.addEventListener("click",()=>openCustomerEditModal(parseInt(btn.dataset.id,10))));
+  el.querySelectorAll(".btn-delete-customer").forEach(btn=>btn.addEventListener("click",()=>deleteCustomer(parseInt(btn.dataset.id,10))));
+}
+
+function openCustomerAddModal(){
+  clearCustomerAddForm();
+  document.getElementById("customer-add-modal").classList.add("show");
+}
+
+function closeCustomerAddModal(){
+  document.getElementById("customer-add-modal").classList.remove("show");
+}
+
+function saveCustomerAdd(){
+  const data=readCustomerForm("add-customer");
+  if(!createCustomerManual(data))return;
+  closeCustomerAddModal();
+  renderCustomers();
+}
+
+function openCustomerEditModal(id){
+  const c=findCustomerById(id);if(!c)return;
+  editingCustomerId=id;
+  document.getElementById("edit-customer-display").value=c.displayName||"";
+  document.getElementById("edit-customer-hon-count").value=c.honCount||0;
+  document.getElementById("edit-customer-last-visit").value=c.lastVisitDate||"";
+  document.getElementById("edit-customer-last-course").value=c.lastCourse||"";
+  document.getElementById("edit-customer-max-course").value=c.maxCourse||0;
+  document.getElementById("edit-customer-total-tips").value=c.totalTips||0;
+  document.getElementById("edit-customer-memo").value=c.memo||"";
+  document.getElementById("customer-edit-modal").classList.add("show");
+}
+
+function saveCustomerEdit(){
+  const c=findCustomerById(editingCustomerId);if(!c)return;
+  const display=document.getElementById("edit-customer-display").value.trim();
+  if(!display)return;
+  c.displayName=display;
+  c.honCount=parseInt(document.getElementById("edit-customer-hon-count").value,10)||0;
+  c.lastVisitDate=document.getElementById("edit-customer-last-visit").value.trim();
+  c.lastCourse=document.getElementById("edit-customer-last-course").value.trim();
+  c.maxCourse=parseInt(document.getElementById("edit-customer-max-course").value,10)||0;
+  c.totalTips=parseInt(document.getElementById("edit-customer-total-tips").value,10)||0;
+  c.memo=document.getElementById("edit-customer-memo").value;
+  editingCustomerId=null;
+  document.getElementById("customer-edit-modal").classList.remove("show");
+  saveState();renderAll();
+}
+
+function deleteCustomer(id){
+  if(!confirm("この顧客を削除しますか？"))return;
+  state.customers=state.customers.filter(c=>c.id!==id);
+  for(const arr of Object.values(state.reservationsByDate)){
+    for(const r of arr){
+      if(r.linkedCustomerId===id){r.customerLinked=false;r.linkedCustomerId=null}
+    }
+  }
+  if(editingCustomerId===id){editingCustomerId=null;document.getElementById("customer-edit-modal").classList.remove("show")}
+  saveState();renderAll();
+}
+
+function renderCourseBackSettings(){
+  const el=document.getElementById("course-back-list");
+  const keys=Object.keys(state.courseBack).map(Number).sort((a,b)=>a-b);
+  el.innerHTML=keys.map(k=>'<div class="settings-row"><span class="settings-row-label">'+k+'分</span><input type="number" data-course-duration="'+k+'" value="'+state.courseBack[k]+'" min="0" step="1000"><button type="button" class="btn btn-sm btn-outline btn-remove-course" data-duration="'+k+'">削除</button></div>').join("");
+  el.querySelectorAll("input[data-course-duration]").forEach(inp=>{
+    inp.addEventListener("change",()=>{
+      const d=parseInt(inp.dataset.courseDuration,10);
+      state.courseBack[d]=parseInt(inp.value,10)||0;saveState();renderAll();
+    });
+  });
+  el.querySelectorAll(".btn-remove-course").forEach(btn=>{
+    btn.addEventListener("click",()=>{delete state.courseBack[btn.dataset.duration];saveState();renderSettings();renderAll()});
+  });
+}
+
+function renderOpSettings(){
+  const el=document.getElementById("op-list");
+  el.innerHTML=state.ops.map((op,i)=>'<div class="settings-row"><input type="text" data-op-index="'+i+'" data-op-field="key" value="'+escAttr(op.key)+'"><input type="number" data-op-index="'+i+'" data-op-field="price" value="'+op.price+'" min="0" step="500"><button type="button" class="btn btn-sm btn-outline btn-remove-op" data-index="'+i+'">削除</button></div>').join("");
+  el.querySelectorAll("input[data-op-index]").forEach(inp=>{
+    inp.addEventListener("change",()=>{
+      const idx=parseInt(inp.dataset.opIndex,10);
+      state.ops[idx][inp.dataset.opField]=inp.dataset.opField==="price"?(parseInt(inp.value,10)||0):inp.value.trim();
+      refreshOpCheckboxes();saveState();renderAll();
+    });
+  });
+  el.querySelectorAll(".btn-remove-op").forEach(btn=>{
+    btn.addEventListener("click",()=>{state.ops.splice(parseInt(btn.dataset.index,10),1);refreshOpCheckboxes();saveState();renderSettings();renderAll()});
+  });
+}
+
+function renderTypeSettings(){
+  const el=document.getElementById("type-list");
+  el.innerHTML=state.types.map((t,i)=>'<div class="type-tag"><span>'+escAttr(t)+'</span><button type="button" class="btn-remove-type" data-index="'+i+'">×</button></div>').join("");
+  el.querySelectorAll(".btn-remove-type").forEach(btn=>{
+    btn.addEventListener("click",()=>{
+      if(state.types.length<=1)return;
+      state.types.splice(parseInt(btn.dataset.index,10),1);
+      saveState();renderSettings();initManualReservationForm();renderAll();
+    });
+  });
+}
+
+function updateMiscFeePanelVisibility(){
+  const mode=state.miscFee?.mode||"none";
+  document.getElementById("misc-fixed-panel").style.display=mode==="fixed"?"block":"none";
+  document.getElementById("misc-tiered-panel").style.display=mode==="tiered"?"block":"none";
+}
+
+function renderMiscFeeSettings(){
+  const cfg=state.miscFee||{mode:"none",fixedAmount:2000,tiers:[]};
+  if(!state.miscFee)state.miscFee=cfg;
+  document.getElementById("setting-misc-none").checked=cfg.mode==="none";
+  document.getElementById("setting-misc-fixed-mode").checked=cfg.mode==="fixed";
+  document.getElementById("setting-misc-tiered-mode").checked=cfg.mode==="tiered";
+  document.getElementById("setting-misc-fixed-amount").value=cfg.fixedAmount||0;
+  updateMiscFeePanelVisibility();
+  if(cfg.mode==="tiered"){
+    ensureMiscTiersInitialized();
+    state.miscFee.tiers=normalizeMiscTiers(state.miscFee.tiers);
+  }
+  const el=document.getElementById("misc-tier-list");
+  const tiers=cfg.mode==="tiered"?state.miscFee.tiers:[];
+  el.innerHTML=tiers.map((t,i)=>{
+    const isLast=i===tiers.length-1&&t.max==null;
+    const summary=formatTierDisplayLabel(tiers,i)+'　<span class="misc-tier-range-fee">雑費 '+(t.amount||0).toLocaleString("ja-JP")+'円</span>';
+    let fields="";
+    if(isLast){
+      fields='<div class="misc-tier-open-note">'+formatTierDisplayLabel(tiers,i)+'（上限なし）</div>'+
+        '<div class="misc-tier-field-row"><span class="misc-tier-field-label">雑費</span><input type="number" data-tier-index="'+i+'" data-tier-field="amount" value="'+(t.amount||0)+'" min="0" step="500"></div>';
+    }else{
+      fields='<div class="misc-tier-field-row"><span class="misc-tier-field-label">上限金額</span><input type="number" data-tier-index="'+i+'" data-tier-field="max" value="'+(t.max||0)+'" min="1" step="1000"></div>'+
+        '<div class="misc-tier-field-row"><span class="misc-tier-field-label">雑費</span><input type="number" data-tier-index="'+i+'" data-tier-field="amount" value="'+(t.amount||0)+'" min="0" step="500"></div>';
+    }
+    const canDelete=tiers.length>1;
+    return'<div class="misc-tier-card">'+
+      '<div class="misc-tier-range">'+summary+'</div>'+
+      fields+
+      (canDelete?'<div style="text-align:right;margin-top:8px"><button type="button" class="btn btn-sm btn-outline btn-remove-tier" data-index="'+i+'">削除</button></div>':"")+
+      '</div>';
+  }).join("");
+  el.querySelectorAll("input[data-tier-index]").forEach(inp=>{
+    inp.addEventListener("change",()=>{
+      const idx=parseInt(inp.dataset.tierIndex,10);
+      const field=inp.dataset.tierField;
+      const tier=state.miscFee.tiers[idx];
+      if(!tier)return;
+      if(field==="max"){
+        tier.max=parseInt(inp.value,10)||0;
+        state.miscFee.tiers=normalizeMiscTiers(state.miscFee.tiers);
+      }else{
+        tier.amount=parseInt(inp.value,10)||0;
+      }
+      saveState();renderMiscFeeSettings();renderAll();
+    });
+  });
+  el.querySelectorAll(".btn-remove-tier").forEach(btn=>{
+    btn.addEventListener("click",()=>{
+      state.miscFee.tiers=normalizeMiscTiers(state.miscFee.tiers);
+      const idx=parseInt(btn.dataset.index,10);
+      if(state.miscFee.tiers.length<=1)return;
+      state.miscFee.tiers.splice(idx,1);
+      state.miscFee.tiers=normalizeMiscTiers(state.miscFee.tiers);
+      saveState();renderMiscFeeSettings();renderAll();
+    });
+  });
+}
+
+function renderSettings(){
+  document.getElementById("setting-goal").value=state.goalAmount;
+  document.getElementById("setting-tip").value=state.tip;
+  document.getElementById("setting-display-gross").checked=state.calendarDisplayMode==="gross";
+  document.getElementById("setting-display-net").checked=state.calendarDisplayMode==="net";
+  renderCourseBackSettings();renderOpSettings();renderTypeSettings();renderMiscFeeSettings();
+}
+
+function renderAll(){
+  renderHome();renderCalendar();renderReservations();renderCustomers();renderSettings();
+  const dayModal=document.getElementById("calendar-day-modal");
+  if(dayModal?.classList.contains("show")&&dayModal.dataset.openDateId){
+    openCalendarDayModal(dayModal.dataset.openDateId);
+  }
+}
+
+function initReservationListEvents(){
+  if(document.body.dataset.resEditReady)return;
+  document.body.dataset.resEditReady="1";
+  document.body.addEventListener("click",e=>{
+    const t=e.target.closest(".reservation-name-btn");if(t){openReservationNameEditModal(parseInt(t.dataset.resId,10));return}
+    const m=e.target.closest(".reservation-memo-btn");if(m){openReservationMemoModal(parseInt(m.dataset.resId,10));return}
+    const ed=e.target.closest(".reservation-edit-btn");if(ed){openReservationEditModal(parseInt(ed.dataset.resId,10));return}
+    const u=e.target.closest(".reservation-uncancel-btn");if(u){toggleReservationCancelled(parseInt(u.dataset.resId,10))}
+  });
+}
+
+function switchTab(screenId){
+  if(!VALID_TABS.includes(screenId))screenId="home";
+  document.querySelectorAll(".tab-item").forEach(t=>t.classList.toggle("active",t.dataset.screen===screenId));
+  document.querySelectorAll(".screen").forEach(s=>s.classList.toggle("active",s.id==="screen-"+screenId));
+  try{localStorage.setItem(TAB_STORAGE_KEY,screenId)}catch(e){}
+}
+
+function restoreActiveTab(){
+  let screenId="home";
+  try{const saved=localStorage.getItem(TAB_STORAGE_KEY);if(saved&&VALID_TABS.includes(saved))screenId=saved}catch(e){}
+  switchTab(screenId);
+}
+
+document.querySelectorAll(".tab-item").forEach(tab=>tab.addEventListener("click",()=>switchTab(tab.dataset.screen)));
+document.getElementById("btn-manual-add").addEventListener("click",addManualReservation);
+document.getElementById("manual-type").addEventListener("change",updateManualFormVisibility);
+document.getElementById("manual-customer-search").addEventListener("input",renderManualCustomerSearch);
+document.getElementById("btn-show-new-customer").addEventListener("click",()=>{document.getElementById("manual-new-customer-panel").style.display="block"});
+document.getElementById("btn-register-new-customer").addEventListener("click",()=>{
+  const display=document.getElementById("manual-new-display-name").value.trim();
+  if(!display)return;
+  const c=createCustomer(display);if(!c)return;
+  manualSelectedCustomerId=c.id;
+  document.getElementById("manual-new-customer-panel").style.display="none";
+  renderManualCustomerSearch();
+});
+document.getElementById("customer-search").addEventListener("input",renderCustomers);
+document.getElementById("btn-open-customer-add").addEventListener("click",openCustomerAddModal);
+document.getElementById("btn-save-customer-add").addEventListener("click",saveCustomerAdd);
+document.getElementById("btn-cancel-customer-add").addEventListener("click",closeCustomerAddModal);
+document.getElementById("customer-add-modal").addEventListener("click",e=>{if(e.target.id==="customer-add-modal")closeCustomerAddModal()});
+document.getElementById("btn-save-customer-edit").addEventListener("click",saveCustomerEdit);
+document.getElementById("btn-delete-customer-edit").addEventListener("click",()=>{if(editingCustomerId)deleteCustomer(editingCustomerId)});
+document.getElementById("customer-edit-modal").addEventListener("click",e=>{if(e.target.id==="customer-edit-modal")e.target.classList.remove("show")});
+document.getElementById("setting-goal").addEventListener("input",e=>{state.goalAmount=parseInt(e.target.value,10)||0;saveState();renderHome()});
+document.getElementById("setting-tip").addEventListener("input",e=>{state.tip=parseInt(e.target.value,10)||0;saveState();renderAll()});
+document.getElementById("setting-display-gross").addEventListener("change",e=>{if(e.target.checked){state.calendarDisplayMode="gross";saveState();renderAll()}});
+document.getElementById("setting-display-net").addEventListener("change",e=>{if(e.target.checked){state.calendarDisplayMode="net";saveState();renderAll()}});
+document.getElementById("setting-misc-none").addEventListener("change",e=>{if(e.target.checked){state.miscFee.mode="none";saveState();renderMiscFeeSettings();renderAll()}});
+document.getElementById("setting-misc-fixed-mode").addEventListener("change",e=>{if(e.target.checked){state.miscFee.mode="fixed";saveState();renderMiscFeeSettings();renderAll()}});
+document.getElementById("setting-misc-tiered-mode").addEventListener("change",e=>{if(e.target.checked){state.miscFee.mode="tiered";ensureMiscTiersInitialized();saveState();renderMiscFeeSettings();renderAll()}});
+document.getElementById("setting-misc-fixed-amount").addEventListener("input",e=>{state.miscFee.fixedAmount=parseInt(e.target.value,10)||0;saveState();renderAll()});
+document.getElementById("btn-add-tier").addEventListener("click",()=>{
+  const max=parseInt(document.getElementById("add-tier-max").value,10);
+  const amount=parseInt(document.getElementById("add-tier-amount").value,10);
+  if(isNaN(max)||max<=0||isNaN(amount))return;
+  ensureMiscTiersInitialized();
+  let tiers=sortMiscTiers(state.miscFee.tiers);
+  const lastOpen=tiers.length&&tiers[tiers.length-1].max==null;
+  if(lastOpen){
+    const prevMax=tiers.length>1?tiers[tiers.length-2].max:0;
+    if(prevMax!=null&&max<=prevMax)return;
+    tiers.splice(tiers.length-1,0,{max,amount});
+  }else{
+    tiers.push({max,amount});
+    tiers.push({max:null,amount:0});
+  }
+  state.miscFee.tiers=normalizeMiscTiers(tiers);
+  document.getElementById("add-tier-max").value="";
+  document.getElementById("add-tier-amount").value="";
+  saveState();renderMiscFeeSettings();renderAll();
+});
+document.getElementById("calendar-prev-month").addEventListener("click",()=>{
+  const{year,month}=getCalendarViewParts();
+  if(month===1)setCalendarViewMonth(year-1,12);
+  else setCalendarViewMonth(year,month-1);
+  renderCalendar();
+});
+document.getElementById("calendar-next-month").addEventListener("click",()=>{
+  const{year,month}=getCalendarViewParts();
+  if(month===12)setCalendarViewMonth(year+1,1);
+  else setCalendarViewMonth(year,month+1);
+  renderCalendar();
+});
+document.getElementById("btn-close-calendar-day").addEventListener("click",()=>{
+  const m=document.getElementById("calendar-day-modal");
+  m.classList.remove("show");
+  delete m.dataset.openDateId;
+});
+document.getElementById("calendar-day-modal").addEventListener("click",e=>{
+  if(e.target.id==="calendar-day-modal"){
+    e.target.classList.remove("show");
+    delete e.target.dataset.openDateId;
+  }
+});
+document.getElementById("btn-add-course-back").addEventListener("click",()=>{
+  const d=parseInt(document.getElementById("add-course-duration").value,10);
+  const a=parseInt(document.getElementById("add-course-amount").value,10);
+  if(!d||d<=0||isNaN(a))return;
+  state.courseBack[d]=a;
+  if(!state.courseDurations.includes(d)){state.courseDurations.push(d);state.courseDurations.sort((x,y)=>x-y)}
+  document.getElementById("add-course-duration").value="";document.getElementById("add-course-amount").value="";
+  saveState();renderSettings();initManualReservationForm();renderAll();
+});
+document.getElementById("btn-add-op").addEventListener("click",()=>{
+  const name=document.getElementById("add-op-name").value.trim();
+  const price=parseInt(document.getElementById("add-op-price").value,10);
+  if(!name||isNaN(price))return;
+  state.ops.push({key:name,price});
+  document.getElementById("add-op-name").value="";document.getElementById("add-op-price").value="";
+  refreshOpCheckboxes();saveState();renderSettings();renderAll();
+});
+document.getElementById("btn-add-type").addEventListener("click",()=>{
+  const name=document.getElementById("add-type-name").value.trim();
+  if(!name||state.types.includes(name))return;
+  state.types.push(name);
+  document.getElementById("add-type-name").value="";
+  saveState();renderSettings();initManualReservationForm();renderAll();
+});
+document.getElementById("btn-save-reservation-edit").addEventListener("click",saveReservationEdit);
+document.getElementById("btn-cancel-reservation-edit").addEventListener("click",()=>{
+  const r=findReservationById(editingReservationId);
+  if(r){r.cancelled=!r.cancelled;saveState()}
+  editingReservationId=null;document.getElementById("reservation-edit-modal").classList.remove("show");renderAll();
+});
+document.getElementById("btn-delete-reservation-edit").addEventListener("click",()=>{if(editingReservationId)openReservationDeleteConfirm(editingReservationId)});
+document.getElementById("btn-confirm-delete-reservation").addEventListener("click",confirmDeleteReservation);
+document.getElementById("btn-abort-delete-reservation").addEventListener("click",()=>{pendingDeleteReservationId=null;document.getElementById("reservation-delete-modal").classList.remove("show")});
+document.getElementById("reservation-edit-modal").addEventListener("click",e=>{if(e.target.id==="reservation-edit-modal"){editingReservationId=null;e.target.classList.remove("show")}});
+document.getElementById("reservation-delete-modal").addEventListener("click",e=>{if(e.target.id==="reservation-delete-modal"){pendingDeleteReservationId=null;e.target.classList.remove("show")}});
+document.getElementById("btn-save-name-edit").addEventListener("click",saveReservationNameEdit);
+document.getElementById("btn-name-edit-new-customer").addEventListener("click",()=>{
+  nameEditNewCustomerMode=true;nameEditSelectedCustomerId=null;
+  const search=document.getElementById("name-edit-search").value.trim();
+  document.getElementById("name-edit-new-panel").style.display="block";
+  if(search)document.getElementById("name-edit-new-display").value=search;
+});
+document.getElementById("name-edit-search").addEventListener("input",e=>{
+  nameEditSelectedCustomerId=null;nameEditNewCustomerMode=false;
+  document.getElementById("name-edit-new-panel").style.display="none";
+  renderNameEditModalResults(e.target.value);
+});
+document.getElementById("reservation-name-edit-modal").addEventListener("click",e=>{if(e.target.id==="reservation-name-edit-modal")closeReservationNameEditModal()});
+document.getElementById("btn-save-res-memo").addEventListener("click",saveReservationMemoEdit);
+document.getElementById("reservation-memo-modal").addEventListener("click",e=>{if(e.target.id==="reservation-memo-modal"){editingMemoReservationId=null;e.target.classList.remove("show")}});
+
+loadState();
+initManualReservationForm();
+initReservationListEvents();
+restoreActiveTab();
+renderAll();
+})();
+</script>
+
+</body>
+</html>
