@@ -272,6 +272,11 @@ input[type="number"]{padding-left:28px}
     </div>
     <div class="section-title">種別</div>
     <div class="card"><div id="type-list"></div><div class="add-row"><input type="text" id="add-type-name" placeholder="種別名"><button type="button" class="btn btn-sm btn-outline" id="btn-add-type">追加</button></div></div>
+    <div class="section-title">種別補正</div>
+    <div class="card">
+      <div id="type-adjustment-list" class="settings-list"></div>
+      <div class="card-note" style="margin-top:8px">種別ごとにバックへ加算・減算する金額を設定できます（プラス・マイナスどちらも可）</div>
+    </div>
     <div class="section-title">雑費設定</div>
     <div class="card">
       <div class="display-mode-options">
@@ -404,6 +409,8 @@ const DEFAULT_OPS = [
 ];
 const DEFAULT_TYPES = ["本指名","写真指名","フリー","姫予約"];
 const CUSTOMER_REGISTER_TYPES = ["本指名","写真指名","フリー"];
+const TYPE_ADJUSTMENT_KEYS = ["本指名","写真指名","フリー"];
+const DEFAULT_TYPE_ADJUSTMENTS = {"本指名":0,"写真指名":0,"フリー":0};
 
 function isCustomerRegisterType(type){
   return CUSTOMER_REGISTER_TYPES.includes(type);
@@ -436,6 +443,7 @@ const state = {
   courseBack: Object.assign({}, DEFAULT_COURSE_BACK),
   ops: DEFAULT_OPS.map(o=>({...o})),
   types: DEFAULT_TYPES.slice(),
+  typeAdjustments: Object.assign({}, DEFAULT_TYPE_ADJUSTMENTS),
   reservationsByDate: {},
   selectedScheduleDateId: null,
   customers: []
@@ -617,6 +625,7 @@ function saveState(){
       courseBack:state.courseBack,
       ops:state.ops,
       types:state.types,
+      typeAdjustments:state.typeAdjustments,
       reservationsByDate:state.reservationsByDate,
       selectedScheduleDateId:getSelectedScheduleDateId(),
       customers:state.customers
@@ -702,6 +711,15 @@ function ensureMiscTiersInitialized(){
   }
 }
 
+function migrateTypeAdjustments(data){
+  const result=Object.assign({},DEFAULT_TYPE_ADJUSTMENTS);
+  if(!data||typeof data!=="object")return result;
+  for(const key of TYPE_ADJUSTMENT_KEYS){
+    if(typeof data[key]==="number")result[key]=data[key];
+  }
+  return result;
+}
+
 function loadState(){
   try{
     const raw=localStorage.getItem(STORAGE_KEY);
@@ -716,6 +734,7 @@ function loadState(){
     if(data.courseBack&&typeof data.courseBack==="object")state.courseBack=data.courseBack;
     if(Array.isArray(data.ops)&&data.ops.length)state.ops=data.ops;
     if(Array.isArray(data.types)&&data.types.length)state.types=data.types;
+    state.typeAdjustments=migrateTypeAdjustments(data.typeAdjustments);
     if(Array.isArray(data.customers)){
       state.customers=data.customers.map(c=>{const m=migrateCustomer(c);if(!m.id)m.id=customerIdSeq++;return m});
       customerIdSeq=state.customers.reduce((max,c)=>Math.max(max,c.id||0),0)+1;
@@ -750,11 +769,17 @@ function opsFromKeys(keys){
   return state.ops.filter(op=>keys.includes(op.key)&&!seen.has(op.key)&&seen.add(op.key)).map(op=>({...op}));
 }
 
+function getTypeAdjustment(type){
+  const adj=state.typeAdjustments||DEFAULT_TYPE_ADJUSTMENTS;
+  return typeof adj[type]==="number"?adj[type]:0;
+}
+
 function calcReservationEarnings(r){
   const course=getCourseBack(r.duration);
   const ext=r.extensionMin?getCourseBack(r.extensionMin):0;
   const opTotal=(r.ops||[]).reduce((s,o)=>s+o.price,0);
-  return{course,ext,opTotal,total:course+ext+opTotal,extMin:r.extensionMin||0};
+  const typeAdj=getTypeAdjustment(r.type);
+  return{course,ext,opTotal,typeAdj,total:course+ext+opTotal+typeAdj,extMin:r.extensionMin||0};
 }
 
 function filterActiveReservations(reservations){return(reservations||[]).filter(r=>!r.cancelled)}
@@ -1164,7 +1189,7 @@ function addManualReservation(){
   const tip=parseInt(document.getElementById("manual-tip").value,10)||0;
   const guestName=document.getElementById("manual-guest-name").value.trim();
   const memo=document.getElementById("manual-memo").value;
-  if(isCustomerRegisterType(type)&&!manualSelectedCustomerId&&!guestName)return;
+  if(isHonShimeiType(type)&&!manualSelectedCustomerId&&!guestName)return;
   const reservation=createManualReservation(timeClock,type,duration,ops,guestName,tip,memo);
   const dateId=getSelectedScheduleDateId();
   getReservationsForDate(dateId).push(reservation);
@@ -1624,6 +1649,20 @@ function renderOpSettings(){
   });
 }
 
+function renderTypeAdjustmentSettings(){
+  const el=document.getElementById("type-adjustment-list");if(!el)return;
+  el.innerHTML=TYPE_ADJUSTMENT_KEYS.map(key=>{
+    const val=state.typeAdjustments[key]??0;
+    return'<div class="settings-row"><span class="settings-row-label">'+escAttr(key)+'補正</span><input type="number" data-type-adj="'+escAttr(key)+'" value="'+val+'" step="500" style="padding-left:14px"></div>';
+  }).join("");
+  el.querySelectorAll("input[data-type-adj]").forEach(inp=>{
+    inp.addEventListener("change",()=>{
+      state.typeAdjustments[inp.dataset.typeAdj]=parseInt(inp.value,10)||0;
+      saveState();renderAll();
+    });
+  });
+}
+
 function renderTypeSettings(){
   const el=document.getElementById("type-list");
   el.innerHTML=state.types.map((t,i)=>'<div class="type-tag"><span>'+escAttr(t)+'</span><button type="button" class="btn-remove-type" data-index="'+i+'">×</button></div>').join("");
@@ -1706,7 +1745,7 @@ function renderSettings(){
   document.getElementById("setting-tip").value=state.tip;
   document.getElementById("setting-display-gross").checked=state.calendarDisplayMode==="gross";
   document.getElementById("setting-display-net").checked=state.calendarDisplayMode==="net";
-  renderCourseBackSettings();renderOpSettings();renderTypeSettings();renderMiscFeeSettings();
+  renderCourseBackSettings();renderOpSettings();renderTypeSettings();renderTypeAdjustmentSettings();renderMiscFeeSettings();
 }
 
 function renderAll(){
